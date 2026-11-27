@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#424754", "inverse-on-surface": "#283044", "on-primary": "#002e6a", "surface-dim": "#0b1326", "outline": "#8c909f", "surface-variant": "#2d3449", "on-secondary": "#263143", "on-secondary-fixed": "#111c2d", "primary-fixed": "#d8e2ff", "on-error": "#690005", "tertiary-container": "#ca8100", "surface": "#0b1326", "secondary-fixed-dim": "#bcc7de", "on-secondary-fixed-variant": "#3c475a", "surface-container-highest": "#2d3449", "primary-container": "#4d8eff", "error": "#ffb4ab", "on-secondary-container": "#aeb9d0", "surface-container": "#171f33", "on-surface": "#dae2fd", "on-tertiary-fixed-variant": "#653e00", "on-primary-container": "#00285d", "error-container": "#93000a", "primary-fixed-dim": "#adc6ff", "surface-container-lowest": "#060e20", "on-error-container": "#ffdad6", "surface-bright": "#31394d", "on-tertiary": "#472a00", "surface-container-low": "#131b2e", "secondary-fixed": "#d8e3fb", "tertiary": "#ffb95f", "on-surface-variant": "#c2c6d6", "secondary": "#bcc7de", "secondary-container": "#3e495d", "surface-container-high": "#222a3d", "inverse-surface": "#dae2fd", "inverse-primary": "#005ac2", "tertiary-fixed": "#ffddb8", "tertiary-fixed-dim": "#ffb95f", "surface-tint": "#adc6ff", "on-primary-fixed": "#001a42", "on-primary-fixed-variant": "#004395", "on-background": "#dae2fd", "on-tertiary-container": "#3e2400", "on-tertiary-fixed": "#2a1700", "background": "#0b1326", "primary": "#adc6ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1rem", "margin": "1rem", "space-xs": "0.25rem", "space-xl": "1.5rem", "space-sm": "0.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "margin-desktop": "2rem", "space-md": "0.75rem" }, "fontFamily": { "body-sm": ["Plus Jakarta Sans"], "title-sm": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-xs": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"] }, "fontSize": { "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "title-sm": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "title-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg-mobile": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-xs": ["10px", { "lineHeight": "12px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 flex items-center gap-space-sm px-gutter bg-surface-container-low"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container"><span class="material-symbols-outlined text-[20px]">security</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface tracking-wide uppercase">NOVA Admin</span><span class="font-label-xs text-label-xs text-outline">Secure Core v4.1</span></div></div><div class="px-gutter py-space-sm"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-container-lowest"><span class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.4)]"></span><span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Node Active • Encrypted</span></div></div><nav class="flex-1 px-space-sm space-y-1 overflow-y-auto" data-active-classes="bg-primary-container text-on-primary-container font-title-sm"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="overview-health" href="#"><span class="material-symbols-outlined text-[18px]">vital_signs</span><span>Overview & Health</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="users-accounts" href="#"><span class="material-symbols-outlined text-[18px]">manage_accounts</span><span>Users & Accounts</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="groups-moderation" href="#"><span class="material-symbols-outlined text-[18px]">groups</span><span>Groups Moderation</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="reports-queue" href="#"><span class="material-symbols-outlined text-[18px]">assignment_late</span><span>Reports & Queue</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="fake-account-detection" href="#"><span class="material-symbols-outlined text-[18px]">fingerprint</span><span>Fake Account Detection</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="analytics-statistics" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span>Analytics & Statistics</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="ai-configuration-usage" href="#"><span class="material-symbols-outlined text-[18px]">smart_toy</span><span>AI Configuration & Usage</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="audit-log" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Audit Log</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="roles-permissions" href="#"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span>Roles & Permissions</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">tune</span><span>System Settings</span></a></nav><div class="p-space-sm bg-surface-container-lowest"><div class="flex items-center justify-between px-space-sm py-space-xs rounded-lg bg-surface-container"><div class="flex flex-col"><span class="font-label-xs text-label-xs text-on-surface-variant">Sovereign Vault</span><span class="font-label-sm text-label-sm text-primary">Level 5 Encrypted</span></div><span class="material-symbols-outlined text-[16px] text-tertiary">shield_locked</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter-desktop flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-space-md py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary w-64 md:w-80 transition-all" placeholder="Search nodes, accounts, sessions..." type="text"/></div></div><div class="flex items-center gap-space-md"><button aria-label="Live alerts" class="relative p-space-xs rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="h-5 w-px bg-surface-container-highest"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-sm text-label-sm text-on-surface">Console Officer</span><span class="font-label-xs text-label-xs text-primary">Node #0081</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="p-margin-desktop space-y-gutter-desktop">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-lg">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs text-outline font-label-xs text-label-xs tracking-wider uppercase">
+<span class="hover:text-on-surface transition-colors cursor-pointer">Admin Console</span>
+<span>/</span>
+<span class="hover:text-on-surface transition-colors cursor-pointer">Identity Governance</span>
+<span>/</span>
+<span class="text-primary font-semibold">Users & Accounts</span>
+</div>
+<div class="flex items-center gap-space-md">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Identity Directory</h1>
+<span class="bg-surface-container-high text-primary font-label-xs text-label-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
+            Sync Realtime
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="bg-surface-container-high hover:bg-surface-variant text-on-surface px-space-md py-space-xs rounded-lg font-title-sm text-title-sm flex items-center gap-space-xs transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-outline">download</span>
+<span>Export Directory CSV</span>
+</button>
+<button class="bg-surface-container-high hover:bg-surface-variant text-error px-space-md py-space-xs rounded-lg font-title-sm text-title-sm flex items-center gap-space-xs transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+<span>Audit Quarantine</span>
+</button>
+<button class="bg-primary-container hover:bg-primary text-on-primary-container hover:text-on-primary px-space-md py-space-xs rounded-lg font-title-sm text-title-sm flex items-center gap-space-xs transition-all shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">add_moderator</span>
+<span>Add Service Account</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-low rounded-xl p-space-lg relative overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-outline">Total Registered Identities</span>
+<div class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">2,450,192</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">badge</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-xs">
+<span class="text-[#10b981] font-label-sm text-label-sm font-semibold flex items-center">
+<span class="material-symbols-outlined text-[16px]">trending_up</span> +14.2%
+          </span>
+<span class="font-body-sm text-body-sm text-outline">MoM velocity</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg relative overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-outline">Active Hardware Passkeys</span>
+<div class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">1,980,410</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">key</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary font-semibold">80.8% coverage</span>
+<div class="w-24 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 80.8%;"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg relative overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-error/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-outline">Suspended / Quarantined</span>
+<div class="font-display-lg text-display-lg text-error font-bold tracking-tight">142</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="font-label-sm text-label-sm text-error font-semibold">Active Review Required</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg relative overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-primary/5 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-xs text-label-xs uppercase tracking-wider text-outline">MFA Enforcement Rate</span>
+<div class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">99.4%</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-[#10b981]">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-[#10b981] font-semibold">FIPS Compliant</span>
+<span class="font-label-xs text-label-xs text-outline">Goal: 99.0%</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="flex flex-col lg:flex-row gap-space-md items-stretch lg:items-center justify-between">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-space-md py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Filter by User ID, @username, or masked phone hash..." type="text"/>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="relative">
+<select class="appearance-none bg-surface-container text-on-surface font-body-sm text-body-sm pl-3 pr-8 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+<option>All Roles (User, Verified, Admin, Bot)</option>
+<option>User</option>
+<option>Verified</option>
+<option>Admin</option>
+<option>Bot / Service Proxy</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container px-3 py-2 rounded-lg text-on-surface font-body-sm text-body-sm cursor-pointer hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+<span>Last 30 Days</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
+<button class="bg-primary text-on-primary font-label-sm text-label-sm px-3 py-1.5 rounded-full font-semibold shadow-sm shrink-0" type="button">
+          All Status (2.4M)
+        </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-3 py-1.5 rounded-full transition-all shrink-0" type="button">
+          Active
+        </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-tertiary hover:text-tertiary-fixed font-label-sm text-label-sm px-3 py-1.5 rounded-full transition-all shrink-0 flex items-center gap-1" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+          Flagged (Sybil/Anomaly)
+        </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-error hover:text-on-error-container font-label-sm text-label-sm px-3 py-1.5 rounded-full transition-all shrink-0" type="button">
+          Suspended
+        </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-3 py-1.5 rounded-full transition-all shrink-0 flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px] text-primary">key</span>
+          Passkey Only
+        </button>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-outline font-label-xs text-label-xs uppercase tracking-wider">
+<th class="py-3.5 px-space-lg font-semibold">User / Identity</th>
+<th class="py-3.5 px-space-md font-semibold">Unique Username</th>
+<th class="py-3.5 px-space-md font-semibold">Enclave Key Attestation</th>
+<th class="py-3.5 px-space-md font-semibold">Status</th>
+<th class="py-3.5 px-space-md font-semibold">Risk Score</th>
+<th class="py-3.5 px-space-md font-semibold">Created Date</th>
+<th class="py-3.5 px-space-lg font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container/30 text-on-surface font-body-sm text-body-sm">
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-label-sm relative">
+                    ZK
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">Zohaib Khan</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">usr_0192_zk</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-primary font-medium">@zohaib_nova</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-[#10b981]">verified</span>
+<span>ED25519-TX9482 (FIPS 140-3)</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-[#10b981]/10 text-[#10b981] font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-[#10b981]">0.01</span>
+<span class="text-outline font-label-xs text-label-xs">Clean</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-on-surface-variant">
+                Oct 12, 2024
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-surface-container px-2.5 py-1 rounded text-primary hover:bg-surface-variant font-label-xs text-label-xs font-semibold transition-all" type="button">Inspect</button>
+<button aria-label="More options" class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-label-sm relative">
+                    SK
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">Sara Khan</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">usr_8820_sk</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-primary font-medium">@sara_sec</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">security</span>
+<span>SECP256R1-7A82 (Verified)</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-[#10b981]/10 text-[#10b981] font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-[#10b981]">0.02</span>
+<span class="text-outline font-label-xs text-label-xs">Clean</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-on-surface-variant">
+                Sep 04, 2024
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-surface-container px-2.5 py-1 rounded text-primary hover:bg-surface-variant font-label-xs text-label-xs font-semibold transition-all" type="button">Inspect</button>
+<button aria-label="More options" class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-label-sm relative">
+                    DK
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">David Kim</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">usr_4319_dk</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-primary font-medium">@david_k</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">key</span>
+<span>FIDO2 WebAuthn</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-[#10b981]/10 text-[#10b981] font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-[#10b981]">0.04</span>
+<span class="text-outline font-label-xs text-label-xs">Clean</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-on-surface-variant">
+                Aug 19, 2024
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-surface-container px-2.5 py-1 rounded text-primary hover:bg-surface-variant font-label-xs text-label-xs font-semibold transition-all" type="button">Inspect</button>
+<button aria-label="More options" class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="bg-error/5 hover:bg-error/10 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center font-bold text-label-sm relative">
+                    UA
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-error ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-error leading-tight">usr_9941_a</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Fingerprint Mismatch</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-error font-mono font-medium">@crypto_airdrop99</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-error">
+<span class="material-symbols-outlined text-[16px]">gpp_bad</span>
+<span>FAILED (Tor/Keybox Mismatch)</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-error/15 text-error font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+                  Quarantined
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-error">0.96</span>
+<span class="text-error font-label-xs text-label-xs">Critical</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-error font-medium">
+                Today 10:45 AM
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-error-container text-on-error-container px-2.5 py-1 rounded font-label-xs text-label-xs font-semibold hover:bg-error transition-all" type="button">Review Case</button>
+<button class="bg-surface-container text-outline hover:text-error px-2 py-1 rounded font-label-xs text-label-xs font-semibold transition-all" type="button">Purge</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/50 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-label-sm relative">
+                    ZA
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-tight">Zainab Ali</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">usr_1002_za</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-primary font-medium">@zainab_a</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-[#10b981]">lock</span>
+<span>Hardware Enclave</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-[#10b981]/10 text-[#10b981] font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-[#10b981]">0.01</span>
+<span class="text-outline font-label-xs text-label-xs">Clean</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-on-surface-variant">
+                Jul 28, 2024
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-surface-container px-2.5 py-1 rounded text-primary hover:bg-surface-variant font-label-xs text-label-xs font-semibold transition-all" type="button">Inspect</button>
+<button aria-label="More options" class="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="bg-surface-container/20 hover:bg-surface-container-high/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container text-outline flex items-center justify-center font-bold text-label-sm relative">
+                    BR
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-outline ring-2 ring-surface-container-low"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-outline leading-tight">bot_relay_04</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Automated Pipe</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="text-outline font-mono font-medium">@fast_msg_bot</span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-1.5 font-mono text-xs text-outline">
+<span class="material-symbols-outlined text-[16px]">smart_toy</span>
+<span>Synthetic Proxy</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">
+<span class="bg-error/10 text-error font-label-xs text-label-xs font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  Suspended
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold text-error">0.88</span>
+<span class="text-outline font-label-xs text-label-xs">High</span>
+</div>
+</td>
+<td class="py-space-md px-space-md text-outline">
+                Yesterday
+              </td>
+<td class="py-space-md px-space-lg text-right">
+<div class="inline-flex items-center gap-1">
+<button class="bg-surface-container px-2.5 py-1 rounded text-on-surface hover:bg-surface-variant font-label-xs text-label-xs font-semibold transition-all" type="button">Reinstate</button>
+<button class="bg-surface-container text-error hover:bg-error-container hover:text-on-error-container px-2 py-1 rounded font-label-xs text-label-xs font-semibold transition-all" type="button">Purge</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-space-md bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
+<div class="font-label-xs text-label-xs text-outline">
+          Showing <span class="text-on-surface font-semibold">1</span> to <span class="text-on-surface font-semibold">6</span> of <span class="text-on-surface font-semibold">2,450,192</span> records
+        </div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-bold shadow-sm" type="button">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-on-surface transition-colors" type="button">2</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-on-surface transition-colors" type="button">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-on-surface transition-colors" type="button">408,365</button>
+<button class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-primary font-semibold flex items-center gap-0.5 ml-1 transition-colors" type="button">
+            Next
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md flex items-start sm:items-center gap-space-sm shadow-inner">
+<span class="material-symbols-outlined text-[20px] text-tertiary shrink-0 mt-0.5 sm:mt-0">shield_with_heart</span>
+<p class="font-body-sm text-body-sm text-outline leading-relaxed">
+<strong class="text-on-surface font-semibold">Zero-Knowledge Directory Attestation:</strong> All user telemetry adheres to sovereign vault cryptographic standards. No plain text passwords, private keys, or message metadata are exposed in administrative tables.
+      </p>
+</div>
+</div>
+</div></main></div></body></html>

@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * NOVA Chat Design Tokens — Stitch UI Source of Truth
+ * Light: "Modern Messenger" (#FAF8FF / Royal Blue #00288E - #1E40AF / Amber #CA8A04)
+ * Dark:  "Obsidian Signal"  (#0B1326 / Periwinkle #ADC6FF - #4D8EFF / Amber #FFB95F)
+ */
+:root {
+  --nv-surface: #FAF8FF;
+  --nv-surface-lowest: #FFFFFF;
+  --nv-surface-low: #F2F3FF;
+  --nv-surface-container: #EAEDFF;
+  --nv-surface-high: #E2E7FF;
+  --nv-surface-highest: #DAE2FD;
+
+  --nv-primary: #1E40AF;
+  --nv-primary-deep: #00288E;
+  --nv-primary-container: #1E40AF;
+  --nv-on-primary: #FFFFFF;
+  --nv-on-primary-container: #FFFFFF;
+
+  --nv-secondary: #475569;
+  --nv-secondary-container: #E2E8F0;
+  --nv-on-secondary-container: #1E293B;
+
+  --nv-accent: #FACC15;
+  --nv-accent-hover: #CA8A04;
+  --nv-tertiary: #735C00;
+  --nv-tertiary-fixed: #FFE083;
+  --nv-on-tertiary-fixed: #231B00;
+
+  --nv-on-surface: #131B2E;
+  --nv-on-surface-variant: #444653;
+  --nv-outline: #757684;
+  --nv-outline-variant: #C4C5D5;
+
+  --nv-bubble-sent: #1E40AF;
+  --nv-bubble-sent-text: #FFFFFF;
+  --nv-bubble-received: #F1F5F9;
+  --nv-bubble-received-text: #0F172A;
+
+  --nv-success: #10B981;
+  --nv-warning: #F59E0B;
+  --nv-danger: #EF4444;
+  --nv-error: #BA1A1A;
+  --nv-error-container: #FFDAD6;
+  --nv-on-error-container: #410002;
+  --nv-info: #06B6D4;
+
+  --nv-chat-pattern: radial-gradient(circle at 1px 1px, rgba(30, 64, 175, 0.06) 1px, transparent 0);
+}
+
+.dark {
+  --nv-surface: #0B1326;
+  --nv-surface-lowest: #060E20;
+  --nv-surface-low: #131B2E;
+  --nv-surface-container: #171F33;
+  --nv-surface-high: #222A3D;
+  --nv-surface-highest: #2D3449;
+
+  --nv-primary: #ADC6FF;
+  --nv-primary-deep: #4D8EFF;
+  --nv-primary-container: #4D8EFF;
+  --nv-on-primary: #002E6A;
+  --nv-on-primary-container: #00285D;
+
+  --nv-secondary: #BCC7DE;
+  --nv-secondary-container: #3E495D;
+  --nv-on-secondary-container: #DAE2FD;
+
+  --nv-accent: #EAB308;
+  --nv-accent-hover: #CA8A04;
+  --nv-tertiary: #FFB95F;
+  --nv-tertiary-fixed: #FFDDB8;
+  --nv-on-tertiary-fixed: #2A1700;
+
+  --nv-on-surface: #DAE2FD;
+  --nv-on-surface-variant: #C2C6D6;
+  --nv-outline: #8C909F;
+  --nv-outline-variant: #424754;
+
+  --nv-bubble-sent: #1E40AF;
+  --nv-bubble-sent-text: #FFFFFF;
+  --nv-bubble-received: #1B243B;
+  --nv-bubble-received-text: #DAE2FD;
+
+  --nv-success: #10B981;
+  --nv-warning: #F59E0B;
+  --nv-danger: #EF4444;
+  --nv-error: #FFB4AB;
+  --nv-error-container: #93000A;
+  --nv-on-error-container: #FFDAD6;
+  --nv-info: #06B6D4;
+
+  --nv-chat-pattern: radial-gradient(circle at 1px 1px, rgba(173, 198, 255, 0.05) 1px, transparent 0);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--nv-surface);
+    color: var(--nv-on-surface);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[lang="ur"] body {
+    font-family: 'Noto Naskh Arabic', 'Plus Jakarta Sans', serif;
+    line-height: 1.85;
+  }
+
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] .font-urdu-heading {
+    font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    line-height: 2.35;
+    padding-block: 2px;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    overscroll-behavior-y: contain;
+  }
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-wallpaper {
+  background-image: var(--nv-chat-pattern);
+  background-size: 24px 24px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Message Bubble Radii */
+.bubble-sent-radius {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+  border-end-start-radius: 18px;
+  border-end-end-radius: 4px;
+}
+
+.bubble-received-radius {
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+  border-end-start-radius: 4px;
+  border-end-end-radius: 18px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

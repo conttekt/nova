@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface":"#dae2fd","on-secondary-fixed":"#111c2d","error-container":"#93000a","on-primary-container":"#00285d","on-secondary":"#263143","on-error":"#690005","background":"#0b1326","tertiary-fixed-dim":"#ffb95f","on-secondary-container":"#aeb9d0","on-secondary-fixed-variant":"#3c475a","surface-container-high":"#222a3d","on-error-container":"#ffdad6","inverse-surface":"#dae2fd","error":"#ffb4ab","tertiary-fixed":"#ffddb8","primary-fixed":"#d8e2ff","on-tertiary":"#472a00","secondary":"#bcc7de","surface-container":"#171f33","surface-bright":"#31394d","on-tertiary-container":"#3e2400","outline":"#8c909f","surface-container-low":"#131b2e","on-tertiary-fixed":"#2a1700","primary-fixed-dim":"#adc6ff","surface-variant":"#2d3449","primary-container":"#4d8eff","on-primary-fixed":"#001a42","outline-variant":"#424754","on-background":"#dae2fd","surface-tint":"#adc6ff","surface":"#0b1326","on-primary":"#002e6a","inverse-on-surface":"#283044","secondary-container":"#3e495d","primary":"#adc6ff","on-primary-fixed-variant":"#004395","surface-dim":"#0b1326","surface-container-lowest":"#060e20","secondary-fixed-dim":"#bcc7de","on-tertiary-fixed-variant":"#653e00","inverse-primary":"#005ac2","surface-container-highest":"#2d3449","secondary-fixed":"#d8e3fb","tertiary":"#ffb95f","on-surface-variant":"#c2c6d6","tertiary-container":"#ca8100"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-sm":"0.5rem","space-lg":"1rem","margin-desktop":"2rem","space-xs":"0.25rem","margin":"1rem","space-md":"0.75rem","gutter-desktop":"1.5rem","gutter":"1rem","space-xl":"1.5rem"},fontFamily:{"display-lg":["Plus Jakarta Sans"],"label-xs":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"title-sm":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"]},fontSize:{"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-xs":["10px",{"lineHeight":"12px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"title-md":["18px",{"lineHeight":"24px","fontWeight":"600"}],"title-sm":["16px",{"lineHeight":"22px","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-16 bg-surface-container-lowest z-50 flex flex-col items-center py-space-md justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col items-center gap-space-lg w-full"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-[0_0_12px_rgba(77,142,255,0.35)]"><span class="material-symbols-outlined text-[22px]">token</span></div><nav class="flex flex-col items-center gap-space-sm w-full px-space-xs" data-active-classes="bg-surface-container-high text-primary font-title-sm"><a class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="chats" href="#" title="Chats"><span class="material-symbols-outlined text-[20px]">chat</span></a><a aria-current="page" class="w-11 h-11 rounded-lg flex items-center justify-center transition-colors bg-surface-container-high text-primary font-title-sm" data-path="status-stories" href="#" title="Status Stories"><span class="material-symbols-outlined text-[20px]">motion_photos_on</span></a><a class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="calls-history" href="#" title="Calls History"><span class="material-symbols-outlined text-[20px]">call</span></a><a class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="media-vault" href="#" title="Media Vault"><span class="material-symbols-outlined text-[20px]">lock</span></a><a class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="settings" href="#" title="Settings"><span class="material-symbols-outlined text-[20px]">settings</span></a></nav></div><div class="flex flex-col items-center gap-space-md w-full px-space-xs"><div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-secondary relative" title="Enclave Health: Secure Encrypted Node"><span class="material-symbols-outlined text-[16px]">shield_with_heart</span><div class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-tertiary shadow-[0_0_6px_rgba(255,185,95,0.8)]"></div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></aside><div class="pl-16 w-full min-h-screen bg-background"><header class="fixed top-0 left-16 right-0 h-14 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-primary"><span class="material-symbols-outlined text-[18px]">terminal</span><span class="font-title-sm text-title-sm tracking-tight text-on-surface uppercase">NOVA Workspace</span></div><div class="flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container-high text-tertiary font-label-xs text-label-xs"><span class="material-symbols-outlined text-[12px]">enhanced_encryption</span><span>E2EE Active</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[16px] text-primary">dns</span><span>Relay-US-East</span></div><div class="w-px h-4 bg-outline-variant"></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[18px]">tune</span></button><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[18px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-14 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full h-[calc(100vh-3.5rem)] flex overflow-hidden">
+<!-- LEFT PANEL: STATUS DIRECTORY -->
+<aside class="w-[380px] shrink-0 bg-surface-container-low flex flex-col justify-between overflow-y-auto">
+<div class="flex flex-col p-space-lg gap-space-lg">
+<!-- Header & Privacy Filter -->
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-xs text-label-xs text-primary uppercase tracking-widest block">Broadcasts</span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Status</h1>
+</div>
+<button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-full bg-surface-container text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors text-label-sm font-label-sm" id="privacy-selector-btn">
+<span class="material-symbols-outlined text-[14px] text-tertiary">lock_person</span>
+<span id="current-audience">My Contacts</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+<!-- My Status Tile -->
+<div class="relative bg-surface-container rounded-xl p-space-md transition-all hover:bg-surface-container-high cursor-pointer group shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant overflow-hidden">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+</div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[13px] font-bold">add</span>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface truncate">My Status</span>
+<span class="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-tertiary-container/20 text-tertiary font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[11px]">history_toggle_off</span>
+<span>24h</span>
+</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-0.5">Tap to broadcast an update</p>
+</div>
+</div>
+</div>
+<!-- Recent Updates Segment -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Recent Updates</span>
+<span class="font-label-xs text-label-xs text-primary px-1.5 py-0.5 rounded bg-surface-container">4 New</span>
+</div>
+<!-- Contact 1: Sara Khan (Active Select) -->
+<div class="status-item flex items-center gap-space-md p-space-sm rounded-lg bg-surface-container-high cursor-pointer transition-colors shadow-sm" data-status-id="sara">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-primary to-primary-container">
+<img class="w-full h-full rounded-full object-cover" data-alt="Portrait photograph of young woman Sara Khan wearing dark minimalist designer attire, cinematic dark rim lighting against deep navy studio backdrop, high fidelity, 8k resolution" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKYmepW1zlWjj2ZQGj1DKq8ehXShJBF4xBO3XPQTxLfzevqsdHmFWxXshH7e7W06poepaIIH9RXUBj1KRHAQZVsSNFGo4rlOmHSXqvj1p3vHYDdZ7Kwwa_6nQr-yflZGV-BrwFA3qxuTh5Q39HXQyfHFC0-KUezA2Ffs6P4RZ3Bb-gngd1_UJTiDV73ce-cHgH0YtjkTU6UvmxpiZf2NfeAuYnJVQ2Qmw3dCyTX_lm"/>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Sara Khan</span>
+<span class="font-label-xs text-label-xs text-primary">12m ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary truncate">Deployed patch v4.81 to Berlin relay</p>
+</div>
+</div>
+<!-- Contact 2: David Kim -->
+<div class="status-item flex items-center gap-space-md p-space-sm rounded-lg hover:bg-surface-container cursor-pointer transition-colors" data-status-id="david">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-primary to-secondary">
+<img class="w-full h-full rounded-full object-cover" data-alt="Portrait photograph of David Kim, mid twenties software engineer with eyeglasses in obsidian minimalist control room, teal and amber cinematic ambient fill" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfcCapXO17gHI4nVbuXgkxyPT5OiG-lIf0liatvhxnX3ckEb9088K-ON2Hl2SJAInpUljtXJL0kB6eZQfOSC9N8u-cXGEFZ_dek3P3_pPDUoHm_CotTEJEA4Z86wLgzQn08FM72WhdDCqQ-SkazbtCkCJObXK8PkX3kPs0zbZuOnwiXhRajE5Gpt2EExQ_1KwNMe-g7CFH5hYHHnbpVBov4akoLBxsWMUK5MA83SI6"/>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface truncate">David Kim</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">45m ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Zero-trust audit completed</p>
+</div>
+</div>
+<!-- Contact 3: Zainab Ali -->
+<div class="status-item flex items-center gap-space-md p-space-sm rounded-lg hover:bg-surface-container cursor-pointer transition-colors" data-status-id="zainab">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full p-[2px] bg-primary">
+<img class="w-full h-full rounded-full object-cover" data-alt="Close-up portrait of Zainab Ali, confident tech architect with sleek black turtleneck against soft midnight blue atmospheric lighting, clean film grain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBOhMb6_FYfDJKnw3DqISJOnXhoVSgGS8VO7myXEos01bsa8RRluuTn6KyN-eAB_OiRcje6ru3SJHEXQG-ujeCgyDFRp6tdV0LyLzRy_sUiwBpWoesUsr-Uf1XRXEZ3IxbmhF3ai3fshOhN1veOxUGDomYHg8H3DIh7XHwU4KWaPm5BQLwMsZOxGB9jW6LmEXhzbTpiWa7x_AM82P8Lkjj7TYYfK_ZSaiE_Y6hwDGk"/>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Zainab Ali</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">2h ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Code snippet: Rust enclave wrapper</p>
+</div>
+</div>
+<!-- Contact 4: Product Team -->
+<div class="status-item flex items-center gap-space-md p-space-sm rounded-lg hover:bg-surface-container cursor-pointer transition-colors" data-status-id="team">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full p-[2px] bg-primary-container">
+<div class="w-full h-full rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+</div>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Product Team</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">4h ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">All-Hands summary &amp; Roadmap deck</p>
+</div>
+</div>
+</div>
+<!-- Viewed Updates Segment -->
+<div class="flex flex-col gap-space-sm mt-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Viewed Updates</span>
+<span class="font-label-xs text-label-xs text-outline">2</span>
+</div>
+<div class="flex items-center gap-space-md p-space-sm rounded-lg hover:bg-surface-container cursor-pointer opacity-70 hover:opacity-100 transition-all">
+<div class="w-11 h-11 rounded-full p-[1.5px] bg-outline-variant shrink-0">
+<div class="w-full h-full rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="font-label-sm text-label-sm font-semibold">EK</span>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-secondary truncate">Elena Kovacs</span>
+<span class="font-label-xs text-label-xs text-outline">Yesterday</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline truncate">Status expired in 4 hours</p>
+</div>
+</div>
+<div class="flex items-center gap-space-md p-space-sm rounded-lg hover:bg-surface-container cursor-pointer opacity-70 hover:opacity-100 transition-all">
+<div class="w-11 h-11 rounded-full p-[1.5px] bg-outline-variant shrink-0">
+<div class="w-full h-full rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="font-label-sm text-label-sm font-semibold">TR</span>
+</div>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-secondary truncate">Tariq Ramadan</span>
+<span class="font-label-xs text-label-xs text-outline">Yesterday</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline truncate">Key revocation log</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Left Panel Bottom Quick-Actions -->
+<div class="p-space-lg bg-surface-container-lowest">
+<div class="flex items-center justify-between bg-surface-container rounded-lg p-space-sm text-secondary">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-tertiary">verified_user</span>
+<span class="font-label-sm text-label-sm">Audience: 14 Nodes</span>
+</div>
+<button class="font-label-xs text-label-xs text-primary font-semibold hover:underline">Edit List</button>
+</div>
+</div>
+</aside>
+<!-- CENTRAL MAIN STAGE: RICHER SHOWCASE & COMPOSER -->
+<section class="flex-1 bg-surface-container flex flex-col overflow-y-auto">
+<!-- Top Action Ribbon -->
+<div class="w-full px-space-xl py-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-2.5 h-2.5 rounded-full bg-tertiary shadow-[0_0_8px_rgba(255,185,95,0.7)]"></div>
+<span class="font-label-md text-label-md text-on-surface uppercase tracking-wider font-semibold">Live Feed Relay</span>
+<span class="text-outline">/</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active Peer Cycle #0492</span>
+</div>
+<!-- Composer Trigger Bar -->
+<div class="flex items-center gap-space-sm">
+<span class="font-label-xs text-label-xs text-outline mr-space-xs">Compose as:</span>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-all shadow-sm" id="compose-text-btn">
+<span class="material-symbols-outlined text-[16px] text-primary">edit_note</span>
+<span>Text Note</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-all shadow-sm" id="compose-media-btn">
+<span class="material-symbols-outlined text-[16px] text-primary">perm_media</span>
+<span>Photo / Media</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-2 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary font-label-md text-label-md font-semibold transition-all shadow-md" id="compose-code-btn">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>Code Snippet</span>
+</button>
+</div>
+</div>
+<!-- Main Showcase Grid Area -->
+<div class="p-space-xl flex flex-col gap-space-xl max-w-6xl mx-auto w-full">
+<!-- Live Selected Status Canvas Preview -->
+<div class="relative w-full rounded-xl bg-surface-container-lowest overflow-hidden shadow-xl min-h-[440px] flex flex-col justify-between">
+<!-- Image Layer Background -->
+<div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity" data-alt="High-tech server room rack with glowing deep blue fiber optic telemetry signals, moody atmospheric mist, cinematic obsidian tech infrastructure, high definition photography" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHXxD5fYKCyuHJ3nT1b_N4emHm0j_PEX8WyoVnHDP-96oLoJDmMcLqvaXNcY4M9u3aboIea5rSujUuvkwDTjyepzxFwx97PWKSMVfQWpXz8s7noCYS5Gktb0OMNvNBv-RcbQDr36StEcB31rOQder5BpY5w9HE6eMnsqhYO37Wpdow0SLt-aTx91CjJyw-qpjn4X0blu-wxV3EwjocXvbOUfJ_oRKtscO0uueUPk46')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/80 to-transparent"></div>
+<!-- Top Status Canvas Header -->
+<div class="relative z-10 p-space-lg flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-primary-container p-0.5">
+<img class="w-full h-full rounded-full object-cover" data-alt="Square portrait of Sara Khan looking slightly to side, obsidian jacket, electric blue subtle rim lighting, professional cinematic corporate portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9P9lo2VYXUUZxt14AmOf0pB5ZRLDgFiT2JpoxiDfBE6D-Sl7vv2rvJAA8R7Kw2_6cdWfqVCBz6JiPjTEWmtkwsH-VFlyPQS8HbgPl2tJnBq3E6xuGCGa9Uoa01eSU23jWpzk8lpNcShrnUlGb81s2lNrrON7v6pDHC6mRzSe0HzBZlCbqz0JichqeGDBZ7vmO_QBI-eGzpbEMv7y3OnLnshVREQAQeWJUu12tjLdJ"/>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h3 class="font-title-md text-title-md text-on-surface">Sara Khan</h3>
+<span class="material-symbols-outlined text-primary text-[16px]">verified</span>
+</div>
+<div class="flex items-center gap-space-sm text-outline font-label-xs text-label-xs">
+<span>12m ago</span>
+<span>•</span>
+<span class="text-tertiary">Expiring in 23h 48m</span>
+</div>
+</div>
+</div>
+<!-- Progress Segment Bars -->
+<div class="flex items-center gap-1.5 w-64 max-w-full">
+<div class="h-1 flex-1 rounded-full bg-primary"></div>
+<div class="h-1 flex-1 rounded-full bg-surface-variant"></div>
+<div class="h-1 flex-1 rounded-full bg-surface-variant"></div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-9 h-9 rounded-lg bg-surface-container-high/80 text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">reply</span>
+</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-high/80 text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Central Status Content Overlay -->
+<div class="relative z-10 px-space-xl py-space-lg flex flex-col gap-space-md max-w-2xl">
+<span class="font-label-xs text-label-xs text-tertiary uppercase tracking-wider font-semibold">Secure Broadcast Memo</span>
+<p class="font-headline-lg text-headline-lg text-on-surface font-semibold leading-relaxed">
+              “Deployed cryptographic patch v4.81 across all decentralized cluster pods in Berlin. Verification hash: <code class="font-mono text-primary text-title-sm">0x8F9C...7A2E</code>.”
+            </p>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-secondary text-label-sm font-label-sm">#DevSecOps</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-secondary text-label-sm font-label-sm">#Infrastructure</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-secondary text-label-sm font-label-sm">#ZeroRetention</span>
+</div>
+</div>
+<!-- Bottom Status Canvas Telemetry & Quick Reply Bar -->
+<div class="relative z-10 p-space-lg bg-surface-container-low/90 backdrop-blur-md flex items-center justify-between">
+<!-- Viewer Metrics Mini Bar -->
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[18px] text-primary">visibility</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">38 Views</span>
+</div>
+<div class="flex -space-x-2 overflow-hidden">
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary text-[10px] font-bold">DK</div>
+<div class="w-7 h-7 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary text-[10px] font-bold">ZA</div>
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary text-[10px] font-bold">+36</div>
+</div>
+</div>
+<!-- In-place Reaction / Response Input -->
+<div class="flex items-center gap-space-sm w-80">
+<div class="flex-1 bg-surface-container rounded-lg px-space-md py-1.5 flex items-center gap-space-xs">
+<input class="bg-transparent border-none outline-none text-body-sm font-body-sm text-on-surface placeholder:text-outline w-full" placeholder="Send private reaction..." type="text"/>
+<button class="text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">add_reaction</span>
+</button>
+</div>
+<button class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Lower Bento Row: Analytics & Cryptographic Notice -->
+<div class="grid grid-cols-12 gap-space-lg">
+<!-- Audience & Reach Pulse (Bento 1 - 7 cols) -->
+<div class="col-span-7 bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-xs text-label-xs text-primary uppercase font-bold tracking-wider">Cryptographic Telemetry</span>
+<h4 class="font-title-md text-title-md text-on-surface">Status Reach Velocity</h4>
+</div>
+<span class="flex items-center gap-1 font-label-xs text-label-xs text-primary bg-primary-container/10 px-2 py-1 rounded-full">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>
+<span>+24% vs yesterday</span>
+</span>
+</div>
+<!-- Inline SVG Sparkline Metric Chart -->
+<div class="py-space-md flex items-end justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-display-lg text-display-lg text-on-surface font-bold">142</span>
+<span class="font-body-sm text-body-sm text-outline">Verified relay impressions</span>
+</div>
+<div class="w-64 h-16 flex items-end">
+<svg class="w-full h-full text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 240 60">
+<path d="M0 50 Q 30 45, 60 25 T 120 30 T 180 10 T 240 18"></path>
+<path d="M0 50 Q 30 45, 60 25 T 120 30 T 180 10 T 240 18 L 240 60 L 0 60 Z" fill="currentColor" fill-opacity="0.08" stroke="none"></path>
+</svg>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-xs font-label-xs text-outline pt-space-xs">
+<span>Delivery Protocol: Signal Enclave E2EE</span>
+<span class="text-tertiary">Zero Meta Retention: ACTIVE</span>
+</div>
+</div>
+<!-- Cryptographic Wipe Explanation (Bento 2 - 5 cols) -->
+<div class="col-span-5 bg-surface-container-low rounded-xl p-space-lg flex flex-col justify-between relative overflow-hidden shadow-sm">
+<div class="flex items-center gap-space-sm text-tertiary">
+<span class="material-symbols-outlined text-[20px]">security_update_good</span>
+<h4 class="font-title-sm text-title-sm text-on-surface">24h Ephemeral Purge</h4>
+</div>
+<p class="font-body-sm text-body-sm text-secondary my-space-md leading-relaxed">
+              All broadcasts utilize ephemeral ratchet keys. Exactly 24 hours after submission, the decryption seed is mathematically shredded across all edge nodes. No forensic residues remain.
+            </p>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-label-xs font-label-xs text-outline">
+<span class="material-symbols-outlined text-[14px]">auto_delete</span>
+<span>Auto-shred on countdown</span>
+</div>
+<button class="font-label-xs text-label-xs text-primary font-semibold hover:underline">Read Whitepaper</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Interactive Inline Script -->
+<script>
+    // Simple state handling for demo interaction
+    const privacyBtn = document.getElementById('privacy-selector-btn');
+    const audienceLabel = document.getElementById('current-audience');
+    const privacyModes = ['My Contacts', 'Whitelisted Enclave', 'Stealth Nodes'];
+    let modeIndex = 0;
+
+    privacyBtn.addEventListener('click', () => {
+      modeIndex = (modeIndex + 1) % privacyModes.length;
+      audienceLabel.textContent = privacyModes[modeIndex];
+    });
+
+    const statusItems = document.querySelectorAll('.status-item');
+    statusItems.forEach(item => {
+      item.addEventListener('click', () => {
+        statusItems.forEach(i => i.classList.remove('bg-surface-container-high'));
+        item.classList.add('bg-surface-container-high');
+      });
+    });
+  </script>
+</div></main></div></body></html>

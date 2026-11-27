@@ -1,0 +1,6 @@
+{
+  "name": "NOVA Chat",
+  "description": "NOVA Chat — Responsive real-time messaging web app with end-to-end encryption architecture, voice/video calls, 24h status stories, Urdu RTL support, optional NOVA AI copilot, and a role-guarded Admin security console.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": []
+}

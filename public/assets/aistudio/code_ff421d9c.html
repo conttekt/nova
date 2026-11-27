@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed":"#d8e2ff","tertiary-fixed":"#ffddb8","surface-tint":"#adc6ff","on-tertiary-fixed-variant":"#653e00","inverse-surface":"#dae2fd","on-primary-fixed-variant":"#004395","surface-variant":"#2d3449","surface-container-highest":"#2d3449","outline-variant":"#424754","on-secondary-fixed-variant":"#3c475a","inverse-primary":"#005ac2","on-tertiary":"#472a00","on-secondary-fixed":"#111c2d","on-primary-fixed":"#001a42","secondary":"#bcc7de","tertiary-fixed-dim":"#ffb95f","on-secondary":"#263143","outline":"#8c909f","surface":"#0b1326","secondary-fixed-dim":"#bcc7de","on-secondary-container":"#aeb9d0","on-background":"#dae2fd","surface-dim":"#0b1326","on-primary":"#002e6a","primary":"#adc6ff","primary-container":"#4d8eff","on-error":"#690005","inverse-on-surface":"#283044","surface-container-low":"#131b2e","error-container":"#93000a","on-surface":"#dae2fd","secondary-container":"#3e495d","secondary-fixed":"#d8e3fb","background":"#0b1326","on-tertiary-fixed":"#2a1700","surface-container-lowest":"#060e20","tertiary":"#ffb95f","primary-fixed-dim":"#adc6ff","on-error-container":"#ffdad6","on-tertiary-container":"#3e2400","on-surface-variant":"#c2c6d6","on-primary-container":"#00285d","surface-container":"#171f33","error":"#ffb4ab","tertiary-container":"#ca8100","surface-bright":"#31394d","surface-container-high":"#222a3d"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem","space-lg":"1rem","space-sm":"0.5rem","space-xl":"1.5rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-md":"0.75rem",margin:"1rem",gutter:"1rem"},fontFamily:{"headline-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"label-xs":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"title-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"]},fontSize:{"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"500"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"display-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"label-xs":["10px",{lineHeight:"12px",letterSpacing:"0.02em",fontWeight:"500"}],"body-sm":["13px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"title-md":["18px",{lineHeight:"24px",fontWeight:"600"}],"title-sm":["16px",{lineHeight:"22px",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-lg-mobile":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between py-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-lg"><div class="px-space-xl flex items-center gap-space-md"><div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[22px]">shield_lock</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface tracking-tight uppercase">NOVA SHIELD</span><span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-widest">SecOps Console</span></div></div><div class="px-space-xl"><div class="h-px w-full bg-surface-variant/40"></div></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-surface-container-high text-primary font-title-sm"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="overview-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Overview Dashboard</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="users-and-accounts" href="#"><span class="material-symbols-outlined text-[20px]">manage_accounts</span><span>Users &amp; Accounts</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="moderation-and-reports" href="#"><span class="material-symbols-outlined text-[20px]">flag</span><span>Moderation &amp; Reports</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="report-investigation" href="#"><span class="material-symbols-outlined text-[20px]">policy</span><span>Report Investigation</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="ai-config-and-health" href="#"><span class="material-symbols-outlined text-[20px]">memory</span><span>AI Config &amp; Health</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="audit-logs" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Audit Logs</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg font-body-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span>Settings</span></a></nav></div><div class="px-space-md flex flex-col gap-space-sm"><div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-xs text-label-xs uppercase tracking-wider text-on-surface-variant">Sovereign Node</span><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span></div><span class="font-label-sm text-label-sm text-on-surface font-semibold">US-East Vault Enclave</span><span class="font-label-xs text-label-xs text-outline">SHA-256 Verified v4.19</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-desktop shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-on-surface-variant text-[20px]">search</span><input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-10 pr-space-md py-space-sm rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search hash, user UID, audit token, or policy tag..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden xl:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Enclave Vault Active</span></div><div class="hidden xl:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">ZK-Telemetry Synced</span></div><button class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span></button><div class="flex items-center gap-space-md pl-space-sm"><div class="flex flex-col text-right"><span class="font-label-sm text-label-sm text-on-surface font-semibold">Elena Rostova</span><span class="font-label-xs text-label-xs text-primary">SecOps Lead</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-desktop py-space-xl flex flex-col gap-space-xl max-w-[1600px] mx-auto">
+<!-- Top Command Strip & Breadcrumbs -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="hover:text-primary transition-colors cursor-pointer">Admin</span>
+<span class="text-outline">/</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Users &amp; Accounts</span>
+<span class="text-outline">/</span>
+<span class="text-primary font-semibold">@alex.rivera</span>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-surface-container text-outline">usr_8921a4f02</span>
+</div>
+<div class="flex items-center gap-space-sm mt-1">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary animate-pulse shadow-[0_0_8px_rgba(255,185,95,0.6)]"></span>
+<span class="font-title-md text-title-md text-on-surface tracking-tight">Investigative Dossier: Active Moderation Hold</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-all shadow-sm active:scale-95" id="btn-export-json">
+<span class="material-symbols-outlined text-[18px] text-primary">data_object</span>
+<span>Export Telemetry JSON</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-all shadow-sm active:scale-95">
+<span class="material-symbols-outlined text-[18px] text-secondary">history</span>
+<span>Audit Log</span>
+</button>
+</div>
+</div>
+<!-- User Profile Master Identity Card -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xl">
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-primary/5 blur-3xl pointer-events-none"></div>
+<div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-tertiary/5 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-space-xl">
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-lg">
+<div class="relative">
+<img class="w-20 h-20 rounded-xl object-cover shadow-lg ring-1 ring-outline-variant/30" data-alt="Dark moody cybernetic portrait of Alex Rivera, a 28-year-old developer with short dark hair in front of an obsidian server enclave with neon cyan edge lighting, subtle biometric wireframe HUD overlay, high dynamic range, photorealistic 8k octane render." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPY96vhSJpPYj1yxKQtdENGkS4zEHWDVELYMmi9RqS1S92YIoQKI7vLbowbdYdiiBF8GK8Kt8jxmewMhN7BcTltr3ByLrA9KeML-FchrBRUHUZgFvSrq3bRQhuX_xRxJ1eXg6Fj71GjDcNoYvl8vKCjh_CMqr0PUAHQKb6p2vXUealxOe17cbIfVE0qfj3xqonOg2CoZPJrO3PBhGgr-56qrulmOJtnIi7ywALeEV2"/>
+<span class="absolute -bottom-1 -right-1 flex h-4 w-4">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-4 w-4 bg-tertiary border-2 border-surface-container-lowest"></span>
+</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">Alex Rivera</span>
+<span class="font-body-md text-body-md text-primary font-mono">@alex.rivera</span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-error-container/40 text-error font-label-xs text-label-xs uppercase tracking-wider font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                Flagged (2 Reports Pending)
+              </span>
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[14px] text-primary">terminal</span>
+                v4.18-rel
+              </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-space-lg gap-y-space-xs font-body-sm text-body-sm text-on-surface-variant mt-1">
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">call</span>
+                +1 (555) 019-2834
+              </span>
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+                Registered Jan 14, 2024
+              </span>
+<span class="flex items-center gap-1 text-on-surface font-mono">
+<span class="material-symbols-outlined text-[16px] text-primary">key</span>
+                Curve25519-Ed25519 : 0x7FA9...81DE
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md self-start xl:self-center">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-all active:scale-95 shadow-sm" id="btn-quick-mute">
+<span class="material-symbols-outlined text-[18px] text-tertiary">volume_off</span>
+<span id="quick-mute-text">Mute Globally</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-lg py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-all shadow-[0_0_16px_rgba(173,198,255,0.25)] active:scale-95">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+<span>Investigate Cluster</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Telemetry & Health Metrics Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1 -->
+<div class="rounded-xl bg-surface-container-low p-space-lg flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Messages Sent</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<span class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">14,290</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">+314 / 24h</span>
+</div>
+<div class="mt-space-sm w-full bg-surface-container-highest rounded-full h-1 overflow-hidden">
+<div class="bg-primary h-1 rounded-full w-4/5"></div>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="rounded-xl bg-surface-container-low p-space-lg flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Active Devices</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">devices</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">3</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ 5 max</span>
+</div>
+<span class="font-label-xs text-label-xs text-tertiary">1 Anomalous</span>
+</div>
+<div class="mt-space-sm w-full bg-surface-container-highest rounded-full h-1 overflow-hidden">
+<div class="bg-tertiary h-1 rounded-full w-3/5"></div>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="rounded-xl bg-surface-container-low p-space-lg flex flex-col justify-between shadow-md relative overflow-hidden group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Reports Against</span>
+<div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[18px]">report</span>
+</div>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<span class="font-display-lg text-display-lg text-error font-bold tracking-tight">2</span>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-error/20 text-error font-semibold">Requires Action</span>
+</div>
+<div class="mt-space-sm w-full bg-surface-container-highest rounded-full h-1 overflow-hidden">
+<div class="bg-error h-1 rounded-full w-2/3"></div>
+</div>
+</div>
+<!-- Metric 4: Trust Circular Gauge -->
+<div class="rounded-xl bg-surface-container-low p-space-lg flex items-center justify-between shadow-md group hover:bg-surface-container transition-colors">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Trust &amp; Safety</span>
+<div class="flex items-baseline gap-space-xs mt-1">
+<span class="font-display-lg text-display-lg text-on-surface font-bold tracking-tight">78</span>
+<span class="font-body-md text-body-md text-outline">/100</span>
+</div>
+<span class="font-label-xs text-label-xs text-tertiary mt-1 font-semibold uppercase tracking-wider">Score: Rating B-</span>
+</div>
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="w-16 h-16 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-tertiary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm font-bold text-on-surface">B-</span>
+</div>
+</div>
+</div>
+<!-- Main Workspace Split Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- LEFT COLUMN: Technical Identity & Forensics (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-xl">
+<!-- 1. Account Cryptography & Security Card -->
+<div class="rounded-xl bg-surface-container-low p-space-xl flex flex-col gap-space-lg shadow-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">enhanced_encryption</span>
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold uppercase tracking-wide">Account Cryptography &amp; Security</h2>
+</div>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-surface-container text-primary font-mono">FIPS 140-3 Compliant</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Two-Factor Authentication</span>
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">SRP-6a Protocol Enforced</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Secure Remote Password with ZK salt</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Last Active IP &amp; Geolocation</span>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">public</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">185.122.xx.xx (Frankfurt, DE)</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">ASN: AS24940 (Hetzner Online GmbH)</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Verified Recovery Anchor</span>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary">mark_email_read</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">a***@proton.me</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">PGP Signed Token Verified</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider">Signed Prekey Rotation</span>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Synchronized</span>
+<span class="font-label-xs text-label-xs text-primary font-mono">Epoch #84</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden mt-1">
+<div class="bg-primary h-1.5 rounded-full w-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Linked Hardware Enclaves -->
+<div class="rounded-xl bg-surface-container-low p-space-xl flex flex-col gap-space-lg shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">devices_wearables</span>
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold uppercase tracking-wide">Linked Hardware Enclaves (3)</h2>
+</div>
+<span class="font-label-xs text-label-xs text-outline font-mono">Double Ratchet State: ACTIVE</span>
+</div>
+<div class="flex flex-col gap-space-md" id="enclaves-container">
+<!-- Enclave 1 -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-md hover:bg-surface-variant/40 transition-colors">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">laptop_mac</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">macOS Sonoma 14.5 Enclave</span>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-primary-container/30 text-primary font-semibold">Primary Device</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">T2 Secure Enclave • Active 4 mins ago</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Fingerprint: 89f4:ac10:55b9:0091</span>
+</div>
+</div>
+<button class="revoke-btn px-space-md py-space-xs rounded bg-surface-container-high hover:bg-error-container hover:text-error text-on-surface font-label-xs text-label-xs transition-colors self-start sm:self-center">
+                Revoke Enclave
+              </button>
+</div>
+<!-- Enclave 2 -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-md hover:bg-surface-variant/40 transition-colors">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">smartphone</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">iPhone 15 Pro (iOS 17.5)</span>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-surface-container-high text-outline">Secondary</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">Secure Processor Push • Connected</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Fingerprint: c01a:de54:7701:ff4b</span>
+</div>
+</div>
+<button class="revoke-btn px-space-md py-space-xs rounded bg-surface-container-high hover:bg-error-container hover:text-error text-on-surface font-label-xs text-label-xs transition-colors self-start sm:self-center">
+                Revoke Enclave
+              </button>
+</div>
+<!-- Enclave 3 (Suspicious) -->
+<div class="p-space-md rounded-lg bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-md bg-error-container/10 hover:bg-error-container/20 transition-colors">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-error-container/30 flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Linux Daemon Client (CLI)</span>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-error-container text-error font-semibold animate-pulse">Suspicious Node</span>
+</div>
+<span class="font-body-sm text-body-sm text-error/90 font-mono">Headless CLI daemon • Disconnected 2h ago</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Fingerprint: 44aa:091e:bb42:0100 (Unverified)</span>
+</div>
+</div>
+<button class="revoke-btn px-space-md py-space-xs rounded bg-error/20 hover:bg-error text-on-surface hover:text-on-error font-label-xs text-label-xs transition-colors self-start sm:self-center font-semibold">
+                Revoke Enclave
+              </button>
+</div>
+</div>
+</div>
+<!-- 3. Moderation & Enforcement History Timeline -->
+<div class="rounded-xl bg-surface-container-low p-space-xl flex flex-col gap-space-lg shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">policy</span>
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold uppercase tracking-wide">Enforcement &amp; Case History</h2>
+</div>
+<span class="font-label-xs text-label-xs text-outline">Immutable Audit Ledger</span>
+</div>
+<div class="relative pl-6 flex flex-col gap-space-lg">
+<!-- Timeline Track -->
+<div class="absolute left-2.5 top-2 bottom-2 w-0.5 bg-surface-variant"></div>
+<!-- Event 1 (Pending) -->
+<div class="relative flex flex-col gap-space-xs">
+<div class="absolute -left-6 top-1.5 w-3 h-3 rounded-full bg-error ring-4 ring-surface-container-low"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-error font-semibold">Report Submitted: Impersonation Claim</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Today, 14:28 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Claim submitted by verified node <span class="text-primary font-mono">@elena.ops</span> alleging unauthorized cryptographic relay usage and duplicate handle spoofing.
+              </p>
+<div class="flex items-center gap-space-xs mt-1">
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-error/20 text-error font-semibold">Case #SEC-8921-A</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Status: Pending SecOps Review</span>
+</div>
+</div>
+<!-- Event 2 (Resolved) -->
+<div class="relative flex flex-col gap-space-xs">
+<div class="absolute -left-6 top-1.5 w-3 h-3 rounded-full bg-tertiary ring-4 ring-surface-container-low"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-tertiary font-semibold">Warning Issued: Spammy Link Dissemination</span>
+<span class="font-label-xs text-label-xs text-outline font-mono">Feb 11, 2024 • 09:12 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Automated heuristic detected blast distribution of untrusted URLs across 18 public enclaves. Rate limiting invoked for 24 hours.
+              </p>
+<div class="flex items-center gap-space-xs mt-1">
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-mono">Action: Warning Acked by User</span>
+<span class="font-label-xs text-label-xs text-outline">Resolved</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Enforcement Controls & Safety Shield (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-xl">
+<!-- 1. Architecture Privacy Notice -->
+<div class="rounded-xl bg-surface-container-lowest p-space-lg flex items-start gap-space-md shadow-md relative overflow-hidden">
+<div class="w-1.5 absolute left-0 top-0 bottom-0 bg-primary"></div>
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Zero-Knowledge Enclave Notice</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Message payloads remain strictly encrypted with user-derived keys. Administrative enforcement modifies sovereign relay routing, session authentication states, and public discovery indexes without breaching cryptographic envelopes.
+            </p>
+</div>
+</div>
+<!-- 2. Moderation Action Center -->
+<div class="rounded-xl bg-surface-container-low p-space-xl flex flex-col gap-space-lg shadow-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">gavel</span>
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold uppercase tracking-wide">Moderation Action Center</h2>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Action Option: Warning Template -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-wider font-semibold">Issue Official Security Warning</label>
+<div class="relative">
+<select class="w-full bg-surface-container text-on-surface font-body-sm text-body-sm px-space-md py-space-sm rounded-lg appearance-none focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" id="warning-template-select">
+<option value="none">Select security dispatch template...</option>
+<option value="impersonation">Warning: Identity Spoofing &amp; Key Re-use Breach</option>
+<option value="spam">Warning: Automated Blast &amp; Relay Flooding</option>
+<option value="terms">Notice: Terms of Vault Sovereign Usage Violation</option>
+</select>
+<span class="material-symbols-outlined text-outline absolute right-3 top-2.5 pointer-events-none text-[18px]">arrow_drop_down</span>
+</div>
+<button class="mt-1 w-full py-space-xs rounded bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-sm text-label-sm transition-all" id="btn-dispatch-warning">
+                Dispatch Signed Advisory Notice
+              </button>
+</div>
+<div class="h-px w-full bg-surface-variant/40"></div>
+<!-- Action Option: Mute Discovery Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Mute Discovery &amp; Global Search</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prune node from public phonebook index</span>
+</div>
+<button class="w-12 h-6 rounded-full bg-surface-container-highest p-0.5 transition-colors focus:outline-none" id="toggle-mute">
+<div class="w-5 h-5 rounded-full bg-outline transition-transform" id="toggle-thumb"></div>
+</button>
+</div>
+<!-- Action Option: Force Re-auth -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Force Session Re-Authentication</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Invalidate non-ephemeral session tokens</span>
+</div>
+<button class="px-space-md py-space-xs rounded bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-xs text-label-xs transition-colors" id="btn-force-reauth">
+                Invalidate
+              </button>
+</div>
+</div>
+</div>
+<!-- 3. High Severity Enforcement -->
+<div class="rounded-xl bg-error-container/10 p-space-xl flex flex-col gap-space-lg shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[22px]">warning</span>
+<h2 class="font-title-sm text-title-sm text-error font-semibold uppercase tracking-wide">High Severity Enforcement</h2>
+</div>
+<span class="font-label-xs text-label-xs px-space-xs py-0.5 rounded bg-error-container text-on-error-container font-mono">Dual-Admin Req</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            These procedures enact permanent cryptographic quarantine. Dual-key authorization will be logged to the immutable compliance ledger.
+          </p>
+<div class="flex flex-col sm:flex-row gap-space-sm">
+<button class="flex-1 px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-variant text-error font-label-md text-label-md font-semibold transition-all shadow-sm" id="btn-suspend">
+              Suspend Account (30 Days)
+            </button>
+<button class="flex-1 px-space-md py-space-sm rounded-lg bg-error-container hover:bg-error text-on-error font-label-md text-label-md font-semibold transition-all shadow-md" id="btn-permaban">
+              Permanent Cryptographic Ban
+            </button>
+</div>
+<span class="font-label-xs text-label-xs text-outline font-mono text-center">Ban action revokes identity signature, purges keys, &amp; blacklists egress IP pool</span>
+</div>
+<!-- 4. Admin Internal Notes & Audit Trail -->
+<div class="rounded-xl bg-surface-container-low p-space-xl flex flex-col gap-space-md shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">edit_note</span>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold uppercase tracking-wide">Internal Notes &amp; Audit Trail</h3>
+</div>
+<span class="font-label-xs text-label-xs text-outline font-mono">SecOps Only</span>
+</div>
+<div class="relative">
+<textarea class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm p-space-md rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" id="note-input" placeholder="Append observation, forensics lead, or cross-node correlation id..." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-primary font-mono opacity-0 transition-opacity" id="note-saved-status">Record anchored to ledger</span>
+<button class="px-space-lg py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-semibold transition-all shadow-sm active:scale-95" id="btn-save-note">
+              Save Internal Note
+            </button>
+</div>
+<!-- Existing Notes Stream -->
+<div class="flex flex-col gap-space-sm mt-space-xs" id="notes-list">
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col gap-0.5">
+<div class="flex items-center justify-between font-label-xs text-label-xs">
+<span class="text-primary font-semibold font-mono">elena.ops (SecOps Lead)</span>
+<span class="text-outline font-mono">14:35 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Correlated CLI daemon IP 185.122.xx.xx with known relay testing botnet cluster. Escalation pending user reply.
+              </p>
+</div>
+</div>
+</div>
+<!-- 5. Escalation CTA Card -->
+<button class="w-full p-space-lg rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface transition-all shadow-md flex items-center justify-between group active:scale-[0.99]" id="btn-escalate">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">shield_person</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-md text-label-md text-on-surface font-bold">Escalate Case to Senior Compliance Board</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Demands multi-signature quorum • Tier 3 Audit</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary group-hover:translate-x-1 transition-all">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    (function initModerationDossier() {
+      // Toggle Discovery Mute
+      const toggleMute = document.getElementById('toggle-mute');
+      const toggleThumb = document.getElementById('toggle-thumb');
+      let isMuted = false;
+
+      if (toggleMute && toggleThumb) {
+        toggleMute.addEventListener('click', () => {
+          isMuted = !isMuted;
+          if (isMuted) {
+            toggleMute.classList.remove('bg-surface-container-highest');
+            toggleMute.classList.add('bg-primary');
+            toggleThumb.classList.remove('bg-outline');
+            toggleThumb.classList.add('bg-on-primary', 'translate-x-6');
+          } else {
+            toggleMute.classList.add('bg-surface-container-highest');
+            toggleMute.classList.remove('bg-primary');
+            toggleThumb.classList.add('bg-outline');
+            toggleThumb.classList.remove('bg-on-primary', 'translate-x-6');
+          }
+        });
+      }
+
+      // Quick Mute Globally Button
+      const quickMuteBtn = document.getElementById('btn-quick-mute');
+      const quickMuteText = document.getElementById('quick-mute-text');
+      if (quickMuteBtn && quickMuteText) {
+        quickMuteBtn.addEventListener('click', () => {
+          const current = quickMuteText.textContent;
+          if (current.includes('Mute')) {
+            quickMuteText.textContent = 'Unmute Global Relay';
+            quickMuteBtn.classList.add('bg-tertiary-container/30', 'text-tertiary');
+          } else {
+            quickMuteText.textContent = 'Mute Globally';
+            quickMuteBtn.classList.remove('bg-tertiary-container/30', 'text-tertiary');
+          }
+        });
+      }
+
+      // Revoke Enclave Buttons
+      const revokeButtons = document.querySelectorAll('.revoke-btn');
+      revokeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const card = e.target.closest('.p-space-md');
+          if (card) {
+            card.style.opacity = '0.35';
+            e.target.textContent = 'Enclave Revoked';
+            e.target.disabled = true;
+            e.target.classList.add('pointer-events-none');
+          }
+        });
+      });
+
+      // Append Note Interaction
+      const saveNoteBtn = document.getElementById('btn-save-note');
+      const noteInput = document.getElementById('note-input');
+      const notesList = document.getElementById('notes-list');
+      const noteStatus = document.getElementById('note-saved-status');
+
+      if (saveNoteBtn && noteInput && notesList) {
+        saveNoteBtn.addEventListener('click', () => {
+          const val = noteInput.value.trim();
+          if (!val) return;
+
+          const newNote = document.createElement('div');
+          newNote.className = 'p-space-sm rounded-lg bg-surface-container flex flex-col gap-0.5 animate-fadeIn';
+          newNote.innerHTML = `
+            <div class="flex items-center justify-between font-label-xs text-label-xs">
+              <span class="text-primary font-semibold font-mono">elena.ops (SecOps Lead)</span>
+              <span class="text-outline font-mono">Just now</span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">${val.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+          `;
+          notesList.prepend(newNote);
+          noteInput.value = '';
+
+          if (noteStatus) {
+            noteStatus.classList.remove('opacity-0');
+            setTimeout(() => {
+              noteStatus.classList.add('opacity-0');
+            }, 2500);
+          }
+        });
+      }
+
+      // Export JSON Telemetry Toast / Feedback
+      const exportBtn = document.getElementById('btn-export-json');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const originalContent = exportBtn.innerHTML;
+          exportBtn.innerHTML = `<span class="material-symbols-outlined text-[18px] text-primary">check_circle</span><span>Encrypted Payload Generated</span>`;
+          setTimeout(() => {
+            exportBtn.innerHTML = originalContent;
+          }, 2000);
+        });
+      }
+
+      // High Severity Confirmation Handlers
+      const permabanBtn = document.getElementById('btn-permaban');
+      if (permabanBtn) {
+        permabanBtn.addEventListener('click', () => {
+          if (confirm('CRITICAL ACTION: Are you sure you want to enforce a Permanent Cryptographic Ban on @alex.rivera? This requires senior quorum sign-off.')) {
+            permabanBtn.textContent = 'Enclave Signature Revoked';
+            permabanBtn.classList.add('pointer-events-none', 'opacity-60');
+          }
+        });
+      }
+
+      const forceReauthBtn = document.getElementById('btn-force-reauth');
+      if (forceReauthBtn) {
+        forceReauthBtn.addEventListener('click', () => {
+          forceReauthBtn.textContent = 'Sessions Purged';
+          forceReauthBtn.classList.add('text-primary');
+          setTimeout(() => {
+            forceReauthBtn.textContent = 'Invalidate';
+            forceReauthBtn.classList.remove('text-primary');
+          }, 2000);
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>

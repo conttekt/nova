@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"border-slate-subtle":"#E2E8F0","on-secondary-fixed":"#00164e","on-tertiary":"#ffffff","on-tertiary-fixed":"#231b00","on-primary":"#ffffff","on-primary-fixed":"#001453","surface-container-lowest":"#ffffff","on-surface":"#131b2e","tertiary-fixed-dim":"#eec200","bubble-sent":"#1E40AF","surface":"#faf8ff","surface-dim":"#d2d9f4","inverse-primary":"#b8c4ff","surface-container-low":"#f2f3ff","bubble-received-text":"#0F172A","on-primary-fixed-variant":"#173bab","secondary-fixed":"#dce1ff","outline":"#757684","surface-container-highest":"#dae2fd","on-error":"#ffffff","secondary-container":"#8fa7fe","on-tertiary-container":"#4e3e00","inverse-on-surface":"#eef0ff","on-surface-variant":"#444653","background":"#faf8ff","on-error-container":"#93000a","secondary":"#4059aa","on-primary-container":"#a8b8ff","outline-variant":"#c4c5d5","primary-fixed":"#dde1ff","on-secondary-fixed-variant":"#264191","bubble-received":"#F1F5F9","surface-container-high":"#e2e7ff","on-secondary":"#ffffff","error-container":"#ffdad6","on-secondary-container":"#1d3989","tertiary-fixed":"#ffe083","surface-bright":"#faf8ff","on-tertiary-fixed-variant":"#574500","danger-red":"#EF4444","surface-container":"#eaedff","error":"#ba1a1a","accent-yellow-dark":"#CA8A04","primary-fixed-dim":"#b8c4ff","secondary-fixed-dim":"#b6c4ff","online-green":"#10B981","tertiary":"#735c00","surface-variant":"#dae2fd","surface-tint":"#3755c3","surface-slate-subtle":"#F8FAFC","inverse-surface":"#283044","primary-container":"#1e40af","tertiary-container":"#cea700","bubble-sent-text":"#FFFFFF","primary":"#00288e","on-background":"#131b2e"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-lg":"1rem","space-sm":"0.5rem","space-md":"0.75rem","gutter-desktop":"1.5rem","gutter":"1rem","space-xl":"1.5rem","margin-desktop":"2rem","space-xs":"0.25rem","margin":"1rem"},"fontFamily":{"headline-md":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-xl":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"timestamp":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"]},"fontSize":{"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["24px",{"lineHeight":"32px","fontWeight":"600"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"timestamp":["11px",{"lineHeight":"14px","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"22px","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-lg"><div class="px-space-xl flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">shield</span></div><div><div class="font-headline-sm text-headline-sm text-primary leading-tight tracking-tight">NOVA SHIELD</div><div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Admin Console</div></div></div><div class="px-space-md pt-space-xs"><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary font-headline-sm rounded-xl shadow-sm"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="overview-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Overview Dashboard</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="users-and-accounts" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label-md text-label-md">Users &amp; Accounts</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="moderation-and-reports" href="#"><span class="material-symbols-outlined text-[20px]">flag</span><span class="font-label-md text-label-md">Moderation &amp; Reports</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="ai-copilot-health" href="#"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-label-md text-label-md">AI Copilot Health</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="security-and-audit-logs" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="font-label-md text-label-md">Security &amp; Audit Logs</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-md text-label-md">System Settings</span></a></nav></div></div><div class="px-space-md"><div class="bg-surface-container rounded-xl p-space-md flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Enclave Vault</span><span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-online-green"></span>Active</span></div><div class="font-timestamp text-timestamp text-on-surface-variant">Zero-Knowledge Cluster v4.2</div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter-desktop"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full pl-10 pr-space-md py-space-sm bg-surface-container rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Quick search users, channel IDs, reports, incident logs..." type="text"/></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs bg-tertiary-fixed text-on-tertiary-fixed px-space-md py-space-xs rounded-full"><span class="material-symbols-outlined text-[16px]">military_tech</span><span class="font-label-sm text-label-sm uppercase tracking-wide">Superadmin</span></div><button aria-label="Alerts" class="relative p-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-danger-red rounded-full ring-2 ring-surface"></span></button><div class="h-6 w-px bg-surface-container-highest"></div><div class="flex items-center gap-space-md"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface leading-tight">Elena Rostova</span><span class="font-timestamp text-timestamp text-on-surface-variant">SecOps Lead</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface flex-1 px-gutter-desktop"><div class="flex flex-col w-full pb-margin-desktop">
+<!-- Top Meta Strip / Breadcrumb -->
+<div class="flex flex-wrap items-center justify-between gap-space-md py-space-md">
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm">
+<span class="material-symbols-outlined text-[16px]">shield</span>
+        Console
+      </span>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface">Directory &amp; Identities</span>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface-variant font-timestamp text-timestamp">Shard US-East-01</span>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2 px-space-md py-1 bg-surface-container rounded-full text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-online-green animate-pulse"></span>
+<span>Directory Sync: Synchronized</span>
+<span class="font-timestamp text-timestamp text-outline">0.42s ago</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed px-space-md py-1 rounded-full">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>E2EE Vault v4.2 Non-Custodial</span>
+</div>
+</div>
+</div>
+<!-- Page Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-xl">
+<div class="flex flex-col gap-1 max-w-2xl">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">User Management &amp; Accounts</h1>
+<span class="bg-surface-container-high text-primary px-space-sm py-0.5 rounded-full font-label-sm text-label-sm">142,850 Total</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Manage user registrations, verification statuses, and account tier restrictions without accessing zero-knowledge encrypted payload keys.
+      </p>
+</div>
+<!-- Actions & Global Search -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative min-w-[280px]">
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">filter_list</span>
+<input class="w-full pl-9 pr-space-md py-space-sm bg-surface-container-lowest shadow-sm rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container" id="user-search-input" placeholder="Filter by UUID, handle, hash..." type="text"/>
+</div>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm bg-surface-container-lowest text-on-surface hover:bg-surface-container-high rounded-xl font-label-md text-label-md shadow-sm transition-colors" id="export-csv-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+<span>Export CSV</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm bg-primary text-on-primary hover:bg-primary-container rounded-xl font-label-md text-label-md shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Issue Identity Token</span>
+</button>
+</div>
+</div>
+<!-- Bento Telemetry Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-xl">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Active Sessions</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold mt-0.5">88,412</span>
+<span class="font-timestamp text-timestamp text-online-green flex items-center gap-0.5 mt-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +3.8% from yesterday
+        </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">phonelink_ring</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Under SecOps Review</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold mt-0.5">142</span>
+<span class="font-timestamp text-timestamp text-tertiary flex items-center gap-0.5 mt-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> 18 urgent flag anomalies
+        </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[24px]">policy</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Suspended Nodes</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold mt-0.5">1,209</span>
+<span class="font-timestamp text-timestamp text-danger-red flex items-center gap-0.5 mt-1">
+<span class="material-symbols-outlined text-[14px]">block</span> 98% automated botnet containment
+        </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">2FA Enforcement</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-semibold mt-0.5">94.6%</span>
+<span class="font-timestamp text-timestamp text-secondary flex items-center gap-0.5 mt-1">
+<span class="material-symbols-outlined text-[14px]">verified_user</span> WebAuthn &amp; TOTP passkeys
+        </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">key</span>
+</div>
+</div>
+</div>
+<!-- Filter & Segment Toolbar -->
+<div class="bg-surface-container-low p-space-md rounded-xl mb-space-md flex flex-wrap items-center justify-between gap-space-md shadow-sm">
+<!-- Status Segmented Pills -->
+<div class="flex flex-wrap items-center gap-space-xs" id="status-pill-group">
+<button class="filter-status-btn px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors bg-primary text-on-primary" data-filter="all" type="button">
+        All Users (142.8k)
+      </button>
+<button class="filter-status-btn px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface-variant" data-filter="active" type="button">
+        Active
+      </button>
+<button class="filter-status-btn px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface-variant" data-filter="suspended" type="button">
+        Suspended
+      </button>
+<button class="filter-status-btn px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface-variant" data-filter="review" type="button">
+        Under Review
+      </button>
+<button class="filter-status-btn px-space-md py-1.5 rounded-full font-label-md text-label-md transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface-variant" data-filter="pending" type="button">
+        Pending Verification
+      </button>
+</div>
+<!-- Dropdown / Select Controls -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Reg Method Dropdown -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-space-md py-1.5 rounded-lg text-on-surface shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Method:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer">
+<option>All Reg Methods</option>
+<option>Phone Number (SMS OTP)</option>
+<option>Encrypted Email (Salted)</option>
+<option>Decentralized ID (DID)</option>
+</select>
+</div>
+<!-- 2FA Status -->
+<div class="flex items-center gap-2 bg-surface-container-lowest px-space-md py-1.5 rounded-lg text-on-surface shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">2FA State:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer">
+<option>All 2FA Modes</option>
+<option>Enforced (Hardware/WebAuthn)</option>
+<option>Standard TOTP</option>
+<option>Optional / Disabled</option>
+</select>
+</div>
+<!-- Reset Filters -->
+<button class="p-1.5 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container-high" title="Clear Filters" type="button">
+<span class="material-symbols-outlined text-[20px]">restart_alt</span>
+</button>
+</div>
+</div>
+<!-- Main Split Layout: Data Table + Quick Administrative Drawer -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Data Table Container (8 or 9 cols depending on inspector expansion) -->
+<div class="xl:col-span-8 flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse min-w-[840px]">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-space-md px-space-lg" scope="col">User Identity</th>
+<th class="py-space-md px-space-md" scope="col">Handle</th>
+<th class="py-space-md px-space-md" scope="col">Masked Contact</th>
+<th class="py-space-md px-space-md" scope="col">Registered</th>
+<th class="py-space-md px-space-md" scope="col">Account Status</th>
+<th class="py-space-md px-space-md" scope="col">Trust Score</th>
+<th class="py-space-md px-space-md" scope="col">Last Seen</th>
+<th class="py-space-md px-space-md text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm" id="user-table-body">
+<!-- Row 1: Sarah Jenkins -->
+<tr class="user-row hover:bg-surface-container-low transition-colors cursor-pointer group bg-surface-container-lowest" data-user-id="usr_9981">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-10 h-10 flex-shrink-0">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Photorealistic headshot of Sarah Jenkins, modern professional woman with soft amber lighting against a slate indigo office background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJfRmSPU691hGYCLu-PIcmj20XvKG8jyar3XAM_6KGopm_VzHzt71aGUY8o2PUzB8ZyypMGd3IcE7pjGt_Ryx14jvtpASzTZNg7xH1mD681hlUu2KYSCprjBS0Oy8sS4tdZxp8OOS4WasMIT1EXXtAnutYwogBNk9HciIj89GPluhTmjSk-KF2_DEgZJy8w3LNDP8DiMgJaCowM3mbudI4dG2EtTZMj9HJCVIv0kg1"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-online-green ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Sarah Jenkins</span>
+<span class="material-symbols-outlined text-[16px] text-bubble-sent" title="Verified Badge">verified</span>
+</div>
+<span class="font-timestamp text-timestamp text-on-surface-variant">Tier: Pro Guardian</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-label-md text-label-md text-primary">
+                @sarah.j
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp font-mono text-on-surface-variant">
+                +1 555 *** 9019
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                Oct 12, 2023
+              </td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">
+<span class="w-2 h-2 rounded-full bg-online-green"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-online-green rounded-full" style="width: 99%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">99%</span>
+</div>
+</td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                2m ago
+              </td>
+<td class="py-space-md px-space-md text-right">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Manage user" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: David Kim -->
+<tr class="user-row hover:bg-surface-container-low transition-colors cursor-pointer group bg-surface-container-low/40" data-user-id="usr_8820">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-10 h-10 flex-shrink-0">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Studio portrait of David Kim, male software executive with minimal dark glasses, sharp cinematic rim lighting, deep midnight blue backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJn_z_iK_p5V-9iqwrWz3hmr-JqZLDIo_vFFVjY-BKtk3ZtvtVJTNmzMs2hS2RJqxRhDpQLKngMOipG4C1k9hSnANTu8yqCpoKkv7K_BzA4a43TvIfE0A41_zNu8DHc2keV844SyDz5cdJ8N_z31CElvvQJ487d0m5GR4dLXnlP81ziotrb-6_m95EBM3xZG6l2au8venSatH5g6caiSCHF_b4hB0-ZT7w6xuVfos7"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-online-green ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">David Kim</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary-container" title="Enterprise Admin">corporate_fare</span>
+</div>
+<span class="font-timestamp text-timestamp text-on-surface-variant">Tier: Enterprise Master</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-label-md text-label-md text-primary">
+                @david.kim
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp font-mono text-on-surface-variant">
+                d***@kim-ventures.io
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                Jan 04, 2024
+              </td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">
+<span class="w-2 h-2 rounded-full bg-online-green"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-online-green rounded-full" style="width: 98%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">98%</span>
+</div>
+</td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                14m ago
+              </td>
+<td class="py-space-md px-space-md text-right">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Manage user" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Elena Rostova -->
+<tr class="user-row hover:bg-surface-container-low transition-colors cursor-pointer group bg-surface-container-lowest" data-user-id="usr_3411">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-10 h-10 flex-shrink-0">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Editorial portrait photograph of Elena Rostova, security researcher with blonde hair, neutral modern lighting, slate blue palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwGVggNbhUklEn7obb915maFTy3Q9J2HDhkOTya3zCOKdnj58zhnjzfkHgSd10_YLGIYce2sYA0R3oKBY0-bCdE9rMgfq_ThUcfc1ylfcLec2M9Apk-bAxf0xIWuAUFWzbBTEhldhFR1hUqZbxSq5E8tFtwzqDD33vqg7lXHvJek9bEzdUaJlhNImuHMij6Bwc5kuRKp77diAfXsVVNHt8x86rdt_0NSJLJwa5pVgA"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-outline-variant ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Elena Rostova</span>
+</div>
+<span class="font-timestamp text-timestamp text-on-surface-variant">Tier: Standard Citizen</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-label-md text-label-md text-primary">
+                @elena.r
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp font-mono text-on-surface-variant">
+                +44 7700 *** 419
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                Feb 19, 2024
+              </td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface">
+<span class="w-2 h-2 rounded-full bg-online-green"></span>
+                  Active
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-online-green rounded-full" style="width: 94%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">94%</span>
+</div>
+</td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                1h ago
+              </td>
+<td class="py-space-md px-space-md text-right">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Manage user" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Spambot_Node_84 -->
+<tr class="user-row hover:bg-surface-container-low transition-colors cursor-pointer group bg-surface-container-low/40" data-user-id="usr_1029">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-10 h-10 flex-shrink-0 bg-surface-container-high rounded-full flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">smart_toy</span>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-error ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Spambot_Node_84</span>
+</div>
+<span class="font-timestamp text-timestamp text-error">Auto-flagged: Burst Dispatch</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-label-md text-label-md text-outline">
+                @user91823
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp font-mono text-on-surface-variant">
+                tor-exit-7***@temp.in
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                May 02, 2024
+              </td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-error-container text-error">
+<span class="material-symbols-outlined text-[14px]">block</span>
+                  Suspended
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 12%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-error">12%</span>
+</div>
+</td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                2d ago
+              </td>
+<td class="py-space-md px-space-md text-right">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Manage user" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Marcus Vance -->
+<tr class="user-row hover:bg-surface-container-low transition-colors cursor-pointer group bg-surface-container-lowest" data-user-id="usr_7719">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-10 h-10 flex-shrink-0">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-label-md">
+                      MV
+                    </div>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-accent-yellow-dark ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Marcus Vance</span>
+</div>
+<span class="font-timestamp text-timestamp text-accent-yellow-dark">Auth Cluster Mismatch</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-label-md text-label-md text-primary">
+                @marcus.v
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp font-mono text-on-surface-variant">
+                +1 202 *** 4409
+              </td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                Nov 11, 2023
+              </td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[14px]">flip_camera_ios</span>
+                  Under Review
+                </span>
+</td>
+<td class="py-space-md px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-16 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 68%"></div>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">68%</span>
+</div>
+</td>
+<td class="py-space-md px-space-md font-timestamp text-timestamp text-on-surface-variant whitespace-nowrap">
+                3h ago
+              </td>
+<td class="py-space-md px-space-md text-right">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Manage user" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Bottom Pagination Container -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md p-space-md bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span>Showing <strong class="text-on-surface font-semibold">1-5</strong> of <strong class="text-on-surface font-semibold">142,850</strong> users</span>
+<div class="flex items-center gap-1 text-label-sm font-label-sm">
+<span>Rows:</span>
+<select class="bg-surface-container-lowest text-on-surface rounded-md px-2 py-1 shadow-sm focus:outline-none">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+<option>100</option>
+</select>
+</div>
+</div>
+<!-- Controls -->
+<div class="flex items-center gap-1 font-label-md text-label-md">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high transition-colors shadow-sm disabled:opacity-50" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px] align-middle">chevron_left</span> Prev
+          </button>
+<button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-bold shadow-sm" type="button">1</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors shadow-sm" type="button">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors shadow-sm" type="button">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors shadow-sm" type="button">14,285</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors shadow-sm" type="button">
+            Next <span class="material-symbols-outlined text-[16px] align-middle">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Administrative Drawer / Profile Inspector (4 cols) -->
+<div class="xl:col-span-4 flex flex-col gap-space-md sticky top-20" id="administrative-drawer">
+<!-- Selected Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg relative overflow-hidden">
+<!-- Background watermark shield -->
+<span class="material-symbols-outlined absolute -right-6 -bottom-6 text-[140px] text-surface-container opacity-50 select-none pointer-events-none">fingerprint</span>
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-md">
+<div class="relative w-14 h-14 flex-shrink-0">
+<img class="w-14 h-14 rounded-2xl object-cover shadow-sm" data-alt="Detailed close up avatar portrait of Sarah Jenkins, calm confident gaze, indigo security backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJZEAhGavAComIARmp5x_jURevQCo15S_30PFP6q7eblILEEO-eiHlEBo4m8F4K804SEeay3Q2e9XOORyzjLqMKloRtSeoXstOq5ufMTEDZtbeEgrvgc9c_TaZPfan1myw0t6W64wrCjduz3tvsj0vrEYhJCOFyS9mp12WOil1Lj6HqSqeCQJj2HJLwB71P1tGTnEulWCM9ACKwQK46-Z_cDrFlw2Y1Ioe2MIi0Eie"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-online-green ring-2 ring-surface-container-lowest"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Sarah Jenkins</h3>
+<span class="material-symbols-outlined text-[18px] text-bubble-sent" title="Identity Verified">verified</span>
+</div>
+<p class="font-label-md text-label-md text-primary">@sarah.j</p>
+<p class="font-timestamp text-timestamp text-outline font-mono">UUID: 8a4f910-c11-nova</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-md bg-surface-container-high font-label-sm text-label-sm text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-online-green"></span>
+            Active
+          </span>
+</div>
+<!-- Identity & Cryptographic Metadata (Zero-Knowledge safe) -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant border-b border-surface-container pb-2">
+<span>Security Attestation</span>
+<span class="font-bold text-online-green flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">lock</span> Hardware Passkey Validated
+            </span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<div>
+<span class="font-timestamp text-timestamp text-on-surface-variant block">Masked Device Auth</span>
+<span class="font-label-md text-label-md text-on-surface font-mono">iPhone 15 Pro Max (iOS 17.5)</span>
+</div>
+<div>
+<span class="font-timestamp text-timestamp text-on-surface-variant block">IP Geolocation</span>
+<span class="font-label-md text-label-md text-on-surface">New York, US (ASN 701)</span>
+</div>
+<div>
+<span class="font-timestamp text-timestamp text-on-surface-variant block">2FA Enforcement</span>
+<span class="font-label-md text-label-md text-primary font-semibold">FIDO2 / YubiKey</span>
+</div>
+<div>
+<span class="font-timestamp text-timestamp text-on-surface-variant block">Identity Pre-Key Hash</span>
+<span class="font-timestamp text-timestamp font-mono text-outline truncate block" title="0x89e2...c419">0x89e2f...c419</span>
+</div>
+</div>
+</div>
+<!-- Trust Score Radial Gauge / Breakdown -->
+<div class="flex flex-col gap-space-xs bg-surface-container-low rounded-xl p-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Consensus Trust Score</span>
+<span class="font-headline-sm text-headline-sm text-online-green font-bold">99 / 100</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2.5 overflow-hidden">
+<div class="bg-online-green h-full rounded-full transition-all duration-500" style="width: 99%"></div>
+</div>
+<div class="flex justify-between font-timestamp text-timestamp text-outline pt-1">
+<span>0 Reported Flags</span>
+<span>2.4k Messages Sent</span>
+<span>0 Anomaly Detections</span>
+</div>
+</div>
+<!-- Admin Enforcement Actions -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant mb-1">Administrative Interventions</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="flex items-center justify-center gap-1.5 px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-xl font-label-md text-label-md shadow-sm transition-colors text-center" id="revoke-session-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">power_settings_new</span>
+<span>Revoke Sessions</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-xl font-label-md text-label-md shadow-sm transition-colors text-center" id="reset-2fa-btn" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary">key_off</span>
+<span>Reset 2FA Token</span>
+</button>
+</div>
+<button class="w-full mt-1 flex items-center justify-center gap-2 px-space-md py-2.5 bg-error-container hover:bg-red-200 text-error rounded-xl font-label-md text-label-md shadow-sm transition-colors" id="lock-account-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Lock Account &amp; Quarantine Ephemeral Keys</span>
+</button>
+<p class="font-timestamp text-timestamp text-on-surface-variant text-center mt-1">
+            Actions are committed immutably to the Ledger Audit Log with operator signature.
+          </p>
+</div>
+</div>
+<!-- Quick Quick-Audit Trail Accordion -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-secondary">history</span>
+            Recent Identity Events
+          </span>
+<span class="font-timestamp text-timestamp text-primary cursor-pointer hover:underline">Full Log</span>
+</div>
+<div class="flex flex-col gap-2 font-timestamp text-timestamp">
+<div class="flex items-start gap-2 bg-surface-container-low p-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-online-green mt-0.5">passkey</span>
+<div class="flex flex-col flex-1">
+<span class="text-on-surface font-semibold">WebAuthn Key Pair Rotated</span>
+<span class="text-on-surface-variant">Validated through device enclave biometric</span>
+</div>
+<span class="text-outline">12h ago</span>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-low p-2 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-secondary mt-0.5">location_on</span>
+<div class="flex flex-col flex-1">
+<span class="text-on-surface font-semibold">New Device Enrolled</span>
+<span class="text-on-surface-variant">Authorized via QR sync with Master Node</span>
+</div>
+<span class="text-outline">4d ago</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive State Controller & Micro-interactions Script -->
+<script>
+    (function initAdminScreen() {
+      // Status pill filter toggles
+      const filterPills = document.querySelectorAll('.filter-status-btn');
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          filterPills.forEach(p => {
+            p.classList.remove('bg-primary', 'text-on-primary');
+            p.classList.add('bg-surface-container', 'text-on-surface-variant');
+          });
+          pill.classList.remove('bg-surface-container', 'text-on-surface-variant');
+          pill.classList.add('bg-primary', 'text-on-primary');
+        });
+      });
+
+      // Quick table row selection preview
+      const rows = document.querySelectorAll('.user-row');
+      rows.forEach(row => {
+        row.addEventListener('click', () => {
+          rows.forEach(r => r.classList.remove('bg-surface-container-high/60'));
+          row.classList.add('bg-surface-container-high/60');
+        });
+      });
+
+      // Export feedback button
+      const exportBtn = document.getElementById('export-csv-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const originalText = exportBtn.innerHTML;
+          exportBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Preparing Export...</span>';
+          setTimeout(() => {
+            exportBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-online-green">check_circle</span><span>Export Ready (CSV)</span>';
+            setTimeout(() => {
+              exportBtn.innerHTML = originalText;
+            }, 2500);
+          }, 900);
+        });
+      }
+
+      // Administrative button feedback triggers
+      const revokeBtn = document.getElementById('revoke-session-btn');
+      if (revokeBtn) {
+        revokeBtn.addEventListener('click', () => {
+          if (confirm('Revoke all 3 active sessions for this identity across all devices?')) {
+            alert('Sessions revoked. Identity must re-authenticate with primary security token.');
+          }
+        });
+      }
+
+      const lockBtn = document.getElementById('lock-account-btn');
+      if (lockBtn) {
+        lockBtn.addEventListener('click', () => {
+          const reason = prompt('Enter mandatory secops containment reason for account freeze:');
+          if (reason) {
+            alert('User node frozen and queued for L2 Investigation. Incident ticket generated.');
+          }
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>
