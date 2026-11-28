@@ -15,6 +15,7 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/src/layouts/DesktopShell';
 import { Button, PageTopBar } from '@/src/components/common/CoreUI';
 import { ConfirmDialog } from '@/src/components/common/StatesAndModals';
@@ -25,6 +26,7 @@ import { useNovaDb } from '@/src/hooks/useNovaDb';
 import { useAppStore } from '@/src/store/useAppStore';
 
 export function SecurityCenterPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
@@ -39,7 +41,7 @@ export function SecurityCenterPage() {
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Security Center & Safety Number" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.securityCenterTitle')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-4xl space-y-5 p-4">
         {/* Protocol Status Banner */}
         <div className="rounded-2xl border border-[var(--nv-primary)]/40 bg-[var(--nv-surface-container)] p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -50,12 +52,13 @@ export function SecurityCenterPage() {
                 {e2eeCipher.protocolLabel}
               </h2>
               <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                Feature Flag REAL_E2EE: <strong className="font-mono-code">{String(FEATURE_FLAGS.ENABLE_REAL_E2EE)}</strong> — Demo uses a deterministic placeholder cipher behind the E2EE interface until libsignal audit completes.
+                {t('settings.featureFlagRealE2ee')}: <strong className="font-mono-code">{String(FEATURE_FLAGS.ENABLE_REAL_E2EE)}</strong> —{' '}
+                {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.realCipherNote') : t('settings.demoCipherNote')}
               </p>
             </div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate('/settings/two-step')}>
-            Two-Step PIN
+            {t('settings.twoStepPinBtn')}
           </Button>
         </div>
 
@@ -64,13 +67,13 @@ export function SecurityCenterPage() {
           <div className="md:col-span-7 rounded-3xl border border-[var(--nv-outline-variant)]/70 bg-[var(--nv-surface-lowest)] p-6 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold">Verify Safety Number</h3>
+                <h3 className="text-base font-bold">{t('settings.verifySafetyNumber')}</h3>
                 <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                  Compare these 60 digits with your contact in person or via another channel.
+                  {t('settings.verifySafetyDesc')}
                 </p>
               </div>
               <select
-                aria-label="Select contact to verify safety number"
+                aria-label={t('settings.verifySafetyNumber')}
                 value={selectedContactId}
                 onChange={(e) => setSelectedContactId(e.target.value)}
                 className="min-h-[40px] rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-2.5 text-xs font-semibold"
@@ -109,11 +112,11 @@ export function SecurityCenterPage() {
                   className="flex-1"
                   onClick={() => {
                     navigator.clipboard?.writeText(safetyNumber);
-                    pushToast('Safety Number copied to clipboard', 'success');
+                    pushToast(t('settings.safetyCopiedToast'), 'success');
                   }}
                 >
                   <Copy className="h-4 w-4" />
-                  <span>Copy Number</span>
+                  <span>{t('settings.copyNumber')}</span>
                 </Button>
               </div>
             </div>
@@ -122,9 +125,9 @@ export function SecurityCenterPage() {
           {/* Right: Device Identity Key & Architecture */}
           <div className="md:col-span-5 space-y-4">
             <div className="rounded-2xl border border-[var(--nv-outline-variant)]/70 bg-[var(--nv-surface-lowest)] p-5 space-y-3">
-              <h3 className="text-sm font-bold">Your Device Identity Key</h3>
+              <h3 className="text-sm font-bold">{t('settings.deviceIdentityKey')}</h3>
               <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                Only public keys are stored in the directory. Private keys stay local on your device.
+                {t('settings.deviceIdentityDesc')}
               </p>
               <bdi
                 dir="ltr"
@@ -135,7 +138,7 @@ export function SecurityCenterPage() {
             </div>
 
             <div className="rounded-2xl border border-[var(--nv-outline-variant)]/70 bg-[var(--nv-surface-lowest)] p-5 space-y-3">
-              <h3 className="text-sm font-bold">Remote Contact Public Key</h3>
+              <h3 className="text-sm font-bold">{t('settings.remotePublicKey')}</h3>
               <p className="text-xs text-[var(--nv-on-surface-variant)]">
                 {peer.displayName} (<bdi dir="ltr">@{peer.username}</bdi>)
               </p>
@@ -154,6 +157,7 @@ export function SecurityCenterPage() {
 }
 
 export function LinkedDevicesPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
@@ -161,10 +165,10 @@ export function LinkedDevicesPage() {
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Linked Devices & Sessions" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.linkedDevicesTitle')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] p-4 text-xs text-[var(--nv-on-surface-variant)]">
-          Each linked device holds its own identity keypair. Revoking a device invalidates its session and stops future message envelopes from being encrypted to it.
+          {t('settings.linkedDevicesDesc')}
         </div>
 
         <div className="space-y-2.5">
@@ -182,7 +186,7 @@ export function LinkedDevicesPage() {
                     <p className="text-sm font-bold">{dev.name}</p>
                     {dev.isCurrent && (
                       <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">
-                        This Device
+                        {t('settings.thisDevice')}
                       </span>
                     )}
                   </div>
@@ -190,7 +194,7 @@ export function LinkedDevicesPage() {
                     {dev.platform} • {dev.location} • {dev.lastActive}
                   </p>
                   <bdi dir="ltr" className="font-mono-code text-[11px] text-[var(--nv-outline)]">
-                    Key: {dev.fingerprint}
+                    {dev.fingerprint}
                   </bdi>
                 </div>
               </div>
@@ -198,7 +202,7 @@ export function LinkedDevicesPage() {
               {!dev.isCurrent && (
                 <Button size="sm" variant="destructive" onClick={() => setRevokeId(dev.id)}>
                   <Trash2 className="h-4 w-4" />
-                  <span>Revoke</span>
+                  <span>{t('settings.revoke')}</span>
                 </Button>
               )}
             </div>
@@ -207,15 +211,15 @@ export function LinkedDevicesPage() {
 
         <ConfirmDialog
           open={Boolean(revokeId)}
-          title="Revoke Linked Device?"
-          description="This device will be signed out immediately and excluded from future encrypted message envelopes."
-          confirmLabel="Revoke Device"
+          title={t('settings.revokeDeviceTitle')}
+          description={t('settings.revokeDeviceDesc')}
+          confirmLabel={t('settings.revokeDeviceBtn')}
           destructive
           onCancel={() => setRevokeId(null)}
           onConfirm={() => {
             if (revokeId) {
               novaService.revokeDevice(revokeId);
-              pushToast('Device session revoked', 'success');
+              pushToast(t('settings.deviceRevokedToast'), 'success');
             }
             setRevokeId(null);
           }}
@@ -226,6 +230,7 @@ export function LinkedDevicesPage() {
 }
 
 export function TwoStepVerificationPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
@@ -235,7 +240,7 @@ export function TwoStepVerificationPage() {
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Two-Step Verification & Recovery" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.twoStepTitle')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         {/* Hero Status Card */}
         <div className="rounded-3xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-low)] p-5 space-y-3">
@@ -246,10 +251,10 @@ export function TwoStepVerificationPage() {
               </div>
               <div>
                 <h2 className="text-base font-bold">
-                  {db.twoStep.enabled ? 'Active & Protected' : 'Two-Step PIN Disabled'}
+                  {db.twoStep.enabled ? t('settings.twoStepActive') : t('settings.twoStepDisabled')}
                 </h2>
                 <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                  Your 6-digit PIN is required when re-registering your phone number on NOVA.
+                  {t('settings.twoStepPinDesc')}
                 </p>
               </div>
             </div>
@@ -266,32 +271,32 @@ export function TwoStepVerificationPage() {
             <div className="flex items-center gap-3">
               <KeyRound className="h-5 w-5 text-[var(--nv-primary)]" />
               <div>
-                <p className="text-sm font-bold">Change 6-Digit PIN</p>
-                <p className="text-xs text-[var(--nv-on-surface-variant)]">Protect phone number re-registration</p>
+                <p className="text-sm font-bold">{t('settings.changePin')}</p>
+                <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.changePinDesc')}</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[var(--nv-primary)]">Update</span>
+            <span className="text-xs font-bold text-[var(--nv-primary)]">{t('settings.update')}</span>
           </button>
 
           <div className="flex min-h-[64px] items-center justify-between px-4">
             <div className="flex items-center gap-3">
               <Lock className="h-5 w-5 text-[var(--nv-primary)]" />
               <div>
-                <p className="text-sm font-bold">Recovery Email</p>
+                <p className="text-sm font-bold">{t('settings.recoveryEmail')}</p>
                 <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
-                  {db.twoStep.recoveryEmail} • Verified
+                  {db.twoStep.recoveryEmail}
                 </bdi>
               </div>
             </div>
             <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">
-              Verified
+              {t('settings.verified')}
             </span>
           </div>
 
           <label className="flex min-h-[64px] items-center justify-between px-4 cursor-pointer">
             <div>
-              <p className="text-sm font-bold">Biometric Quick Unlock</p>
-              <p className="text-xs text-[var(--nv-on-surface-variant)]">Use device passkey / biometrics</p>
+              <p className="text-sm font-bold">{t('settings.biometricUnlock')}</p>
+              <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.biometricDesc')}</p>
             </div>
             <input
               type="checkbox"
@@ -302,19 +307,19 @@ export function TwoStepVerificationPage() {
           </label>
         </div>
 
-        {/* Recovery Seed Warning (per TRD §4) */}
+        {/* Recovery Seed Warning */}
         <div className="rounded-3xl border border-[var(--nv-primary)]/40 bg-[var(--nv-surface-lowest)] p-5 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--nv-primary)]">
-              Zero-Knowledge Recovery Key (12 Words Offline)
+              {t('settings.recoveryKeyTitle')}
             </span>
             <Button size="sm" variant="secondary" onClick={() => setShowSeed((s) => !s)}>
               {showSeed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              <span>{showSeed ? 'Hide' : 'View Recovery Seed'}</span>
+              <span>{showSeed ? t('settings.recoveryKeyHide') : t('settings.recoveryKeyView')}</span>
             </Button>
           </div>
           <p className="text-xs text-[var(--nv-on-surface-variant)] leading-relaxed">
-            Derived locally on this device. <strong>Important:</strong> If you lose this recovery key and reset your PIN, old encrypted chat history may be unrecoverable.
+            {t('settings.recoveryKeyDesc')}
           </p>
           <div className="grid grid-cols-3 gap-2" dir="ltr">
             {db.twoStep.seedWords.map((word, idx) => (
@@ -335,31 +340,31 @@ export function TwoStepVerificationPage() {
           onClick={() => {
             novaService.updateTwoStep({ enabled: !db.twoStep.enabled });
             pushToast(
-              db.twoStep.enabled ? 'Two-step PIN disabled' : 'Two-step PIN enabled',
+              db.twoStep.enabled ? t('settings.twoStepDisabledDesc') : t('settings.twoStepActive'),
               'info'
             );
           }}
         >
           <AlertTriangle className="h-4 w-4" />
-          <span>{db.twoStep.enabled ? 'Disable Two-Step PIN' : 'Enable Two-Step PIN'}</span>
+          <span>{db.twoStep.enabled ? t('settings.disableTwoStep') : t('settings.enableTwoStep')}</span>
         </Button>
 
         {pinModal && (
           <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
             <div className="w-full max-w-sm rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-5 space-y-4">
-              <h3 className="text-lg font-bold">Set New 6-Digit PIN</h3>
+              <h3 className="text-lg font-bold">{t('settings.setNewPinTitle')}</h3>
               <input
                 type="password"
                 dir="ltr"
                 maxLength={6}
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
-                placeholder="6-digit PIN"
+                placeholder={t('settings.pinPlaceholder')}
                 className="min-h-[48px] w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-4 font-mono-code text-lg tracking-widest"
               />
               <div className="flex gap-2">
                 <Button variant="secondary" className="flex-1" onClick={() => setPinModal(false)}>
-                  Cancel
+                  {t('app.cancel')}
                 </Button>
                 <Button
                   className="flex-1"
@@ -368,10 +373,10 @@ export function TwoStepVerificationPage() {
                     novaService.updateTwoStep({ enabled: true });
                     setPinModal(false);
                     setNewPin('');
-                    pushToast('Two-step PIN updated', 'success');
+                    pushToast(t('settings.pinUpdatedToast'), 'success');
                   }}
                 >
-                  Save PIN
+                  {t('settings.savePin')}
                 </Button>
               </div>
             </div>

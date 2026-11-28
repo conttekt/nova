@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
+  Camera,
   ChevronRight,
   Download,
   Globe,
@@ -32,6 +33,8 @@ import {
   OfflineBanner,
   PermissionDeniedState,
 } from '@/src/components/common/StatesAndModals';
+import { AvatarCropModal } from '@/src/components/chat/MediaAndVoiceModals';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -46,14 +49,24 @@ export function SettingsHomePage() {
 
   const items = [
     { to: '/settings/profile', icon: User, label: t('settings.profile'), desc: `@${db.me.username} • ${db.me.phone || db.me.email}` },
-    { to: '/settings/privacy', icon: Lock, label: t('settings.privacy'), desc: `Last seen: ${db.privacy.lastSeen} • Read receipts ${db.privacy.readReceipts ? 'On' : 'Off'}` },
-    { to: '/settings/security', icon: Shield, label: t('settings.security'), desc: 'Safety Number QR & E2EE key directory' },
-    { to: '/settings/devices', icon: Laptop, label: t('settings.devices'), desc: `${db.devices.length} linked sessions` },
-    { to: '/settings/two-step', icon: KeyRound, label: t('settings.twoStep'), desc: db.twoStep.enabled ? 'Active • 6-digit PIN & Recovery' : 'Disabled' },
-    { to: '/settings/notifications', icon: Bell, label: t('settings.notifications'), desc: 'Appearance, lock screen preview & storage' },
-    { to: '/settings/ai', icon: Sparkles, label: t('settings.ai'), desc: 'Optional assistant & selected-only data controls' },
-    { to: '/settings/help', icon: HelpCircle, label: t('settings.help'), desc: 'Help center & report a problem' },
-    { to: '/settings/delete-account', icon: Trash2, label: t('settings.deleteAccount'), desc: 'Export JSON archive or delete account' },
+    { to: '/settings/privacy', icon: Lock, label: t('settings.privacy'), desc: `${t('settings.readReceipts')}: ${db.privacy.readReceipts ? t('app.yes') : t('app.no')}` },
+    {
+      to: '/settings/security',
+      icon: Shield,
+      label: t('settings.security'),
+      desc: FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.securityDescE2ee') : t('settings.securityDescDemo'),
+    },
+    { to: '/settings/devices', icon: Laptop, label: t('settings.devices'), desc: t('settings.devicesDesc', { count: db.devices.length }) },
+    {
+      to: '/settings/two-step',
+      icon: KeyRound,
+      label: t('settings.twoStep'),
+      desc: db.twoStep.enabled ? t('settings.twoStepActiveDesc') : t('settings.twoStepDisabledDesc'),
+    },
+    { to: '/settings/notifications', icon: Bell, label: t('settings.notifications'), desc: t('settings.notificationsDesc') },
+    { to: '/settings/ai', icon: Sparkles, label: t('settings.ai'), desc: t('settings.aiDesc') },
+    { to: '/settings/help', icon: HelpCircle, label: t('settings.help'), desc: t('settings.helpDesc') },
+    { to: '/settings/delete-account', icon: Trash2, label: t('settings.deleteAccount'), desc: t('settings.deleteAccountDesc') },
   ];
 
   return (
@@ -69,7 +82,7 @@ export function SettingsHomePage() {
           className="flex w-full items-center justify-between gap-4 rounded-3xl border border-[var(--nv-outline-variant)]/70 bg-[var(--nv-surface-lowest)] p-5 text-start shadow-xs hover:bg-[var(--nv-surface-low)] cursor-pointer"
         >
           <div className="flex min-w-0 items-center gap-4">
-            <Avatar name={db.me.displayName} color={db.me.avatarColor} online size="lg" />
+            <Avatar name={db.me.displayName} color={db.me.avatarColor} imageUrl={db.me.avatarUrl} online size="lg" />
             <div className="min-w-0">
               <h2 className="truncate text-lg font-bold text-[var(--nv-on-surface)]">{db.me.displayName}</h2>
               <p className="truncate text-xs font-mono-code text-[var(--nv-primary)]">
@@ -93,7 +106,7 @@ export function SettingsHomePage() {
 
           <div className="rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-4 space-y-2.5">
             <div className="text-xs font-bold uppercase tracking-wider text-[var(--nv-on-surface-variant)]">
-              Appearance Theme
+              {t('settings.appearanceTheme')}
             </div>
             <ThemeToggle />
           </div>
@@ -134,10 +147,10 @@ export function SettingsHomePage() {
               onClick={() => setOfflineSimulated(!offlineSimulated)}
             >
               <WifiOff className="h-4 w-4" />
-              <span>{offlineSimulated ? 'Go Online' : 'Simulate Offline'}</span>
+              <span>{offlineSimulated ? t('settings.goOnline') : t('settings.simulateOffline')}</span>
             </Button>
             <Button size="sm" variant="secondary" onClick={() => navigate('/states/permission-denied')}>
-              Permission Denied State
+              {t('settings.permissionDeniedState')}
             </Button>
           </div>
           <Button
@@ -149,7 +162,7 @@ export function SettingsHomePage() {
             }}
           >
             <LogOut className="h-4 w-4" />
-            <span>Sign Out</span>
+            <span>{t('settings.signOut')}</span>
           </Button>
         </div>
       </main>
@@ -158,6 +171,7 @@ export function SettingsHomePage() {
 }
 
 export function ProfileAccountSettingsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
@@ -165,19 +179,52 @@ export function ProfileAccountSettingsPage() {
   const [displayName, setDisplayName] = useState(db.me.displayName);
   const [username, setUsername] = useState(db.me.username);
   const [about, setAbout] = useState(db.me.about);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const check = novaService.checkUsernameAvailability(username);
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Profile & Account" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.profile')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-xl space-y-4 p-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4">
-          <Avatar name={displayName} color={db.me.avatarColor} size="lg" />
-          <div>
-            <p className="text-base font-bold">{displayName}</p>
-            <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
-              {db.me.phone} • {db.me.email}
-            </bdi>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <Avatar name={displayName} color={db.me.avatarColor} imageUrl={db.me.avatarUrl} size="lg" />
+            <div className="min-w-0">
+              <p className="truncate text-base font-bold">{displayName}</p>
+              <bdi dir="ltr" className="block truncate text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
+                {db.me.phone} • {db.me.email}
+              </bdi>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) setCropFile(file);
+              }}
+            />
+            <Button size="sm" variant="secondary" onClick={() => photoInputRef.current?.click()}>
+              <Camera className="h-4 w-4" />
+              <span>{t('settings.changePhoto')}</span>
+            </Button>
+            {db.me.avatarUrl && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  novaService.removeMyAvatar();
+                  pushToast(t('chats.photoRemovedToast'), 'info');
+                }}
+              >
+                {t('chats.removePhoto')}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -186,39 +233,54 @@ export function ProfileAccountSettingsPage() {
             e.preventDefault();
             if (!check.valid || !check.available) return;
             novaService.updateMyProfile({ displayName, username, about });
-            pushToast('Profile updated', 'success');
+            pushToast(t('settings.profileUpdatedToast'), 'success');
           }}
           className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-5 space-y-4"
         >
-          <TextField label="Display Name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
+          <TextField label={t('auth.displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
           <TextField
-            label="Username"
+            label={t('auth.username')}
             dir="ltr"
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
-            error={!check.valid ? 'Invalid username format' : !check.available ? 'Username already taken' : null}
+            error={!check.valid ? t('auth.usernameHint') : !check.available ? t('auth.usernameTaken') : null}
           />
-          <TextField label="About" value={about} onChange={(e) => setAbout(e.target.value)} />
-          <Button type="submit" className="w-full">Save Profile Changes</Button>
+          <TextField label={t('auth.aboutLabel')} value={about} onChange={(e) => setAbout(e.target.value)} />
+          <Button type="submit" className="w-full">{t('settings.saveProfile')}</Button>
         </form>
       </main>
+
+      <AvatarCropModal
+        file={cropFile}
+        onCancel={() => setCropFile(null)}
+        onSave={async (croppedFile) => {
+          const res = await novaService.uploadEncryptedAvatar(croppedFile, 'me');
+          setCropFile(null);
+          if (res.ok) {
+            pushToast(t('settings.photoUpdatedToast'), 'success');
+          } else {
+            pushToast(t('chats.fileTooLargeAvatar'), 'danger');
+          }
+        }}
+      />
     </AppShell>
   );
 }
 
 export function PrivacySettingsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Privacy & Visibility" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.privacy')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase text-[var(--nv-on-surface-variant)] mb-1.5">
-              Who can see my Last Seen
+              {t('settings.lastSeenWho')}
             </label>
             <select
               value={db.privacy.lastSeen}
@@ -227,16 +289,33 @@ export function PrivacySettingsPage() {
               }
               className="min-h-[48px] w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 text-sm font-semibold"
             >
-              <option value="everyone">Everyone</option>
-              <option value="contacts">My Contacts</option>
-              <option value="nobody">Nobody</option>
+              <option value="everyone">{t('settings.everyone')}</option>
+              <option value="contacts">{t('settings.contacts')}</option>
+              <option value="nobody">{t('settings.nobody')}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-[var(--nv-on-surface-variant)] mb-1.5">
+              {t('settings.photoWho')}
+            </label>
+            <select
+              value={db.privacy.photo}
+              onChange={(e) =>
+                novaService.updatePrivacy({ photo: e.target.value as typeof db.privacy.photo })
+              }
+              className="min-h-[48px] w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 text-sm font-semibold"
+            >
+              <option value="everyone">{t('settings.everyone')}</option>
+              <option value="contacts">{t('settings.contacts')}</option>
+              <option value="nobody">{t('settings.nobody')}</option>
             </select>
           </div>
 
           <label className="flex min-h-[48px] items-center justify-between gap-3 cursor-pointer">
             <div>
-              <p className="text-sm font-bold">Read Receipts</p>
-              <p className="text-xs text-[var(--nv-on-surface-variant)]">If turned off, you also won’t see read receipts from others.</p>
+              <p className="text-sm font-bold">{t('settings.readReceipts')}</p>
+              <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.readReceiptsDesc')}</p>
             </div>
             <input
               type="checkbox"
@@ -248,8 +327,8 @@ export function PrivacySettingsPage() {
 
           <label className="flex min-h-[48px] items-center justify-between gap-3 cursor-pointer">
             <div>
-              <p className="text-sm font-bold">Discoverable by Phone Number</p>
-              <p className="text-xs text-[var(--nv-on-surface-variant)]">Allow verified contacts to look up your profile by phone hash.</p>
+              <p className="text-sm font-bold">{t('settings.discoverByPhone')}</p>
+              <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.discoverByPhoneDesc')}</p>
             </div>
             <input
               type="checkbox"
@@ -261,8 +340,8 @@ export function PrivacySettingsPage() {
 
           <label className="flex min-h-[48px] items-center justify-between gap-3 cursor-pointer">
             <div>
-              <p className="text-sm font-bold">Show Message Preview on Lock Screen</p>
-              <p className="text-xs text-[var(--nv-on-surface-variant)]">Off by default for privacy.</p>
+              <p className="text-sm font-bold">{t('settings.lockScreenPreview')}</p>
+              <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.lockScreenPreviewDesc')}</p>
             </div>
             <input
               type="checkbox"
@@ -275,22 +354,22 @@ export function PrivacySettingsPage() {
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-bold">Optional Contact Sync</p>
+            <p className="text-sm font-bold">{t('chats.contactSyncPageTitle')}</p>
             <p className="text-xs text-[var(--nv-on-surface-variant)]">
               {db.contactSync.enabled
-                ? `Enabled (${db.contactSync.syncedHashesCount} hashed entries)`
-                : 'Not enabled'}
+                ? t('chats.syncActiveMatches', { count: db.contactSync.syncedHashesCount })
+                : t('settings.twoStepDisabledDesc')}
             </p>
           </div>
           <Button size="sm" variant="secondary" onClick={() => navigate('/chats/new/contacts')}>
-            Manage / Revoke
+            {t('settings.manageRevoke')}
           </Button>
         </div>
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2">
-          <p className="text-sm font-bold">Blocked Users ({db.blockedUserIds.length})</p>
+          <p className="text-sm font-bold">{t('settings.blockedUsers', { count: db.blockedUserIds.length })}</p>
           {db.blockedUserIds.length === 0 ? (
-            <p className="text-xs text-[var(--nv-on-surface-variant)]">You have not blocked any accounts.</p>
+            <p className="text-xs text-[var(--nv-on-surface-variant)]">{t('settings.noBlocked')}</p>
           ) : (
             db.blockedUserIds.map((uid) => {
               const u = db.profiles.find((p) => p.id === uid);
@@ -302,10 +381,10 @@ export function PrivacySettingsPage() {
                     variant="secondary"
                     onClick={() => {
                       novaService.unblockUser(uid);
-                      pushToast('User unblocked', 'info');
+                      pushToast(t('settings.userUnblockedToast'), 'info');
                     }}
                   >
-                    Unblock
+                    {t('settings.unblock')}
                   </Button>
                 </div>
               );
@@ -318,24 +397,25 @@ export function PrivacySettingsPage() {
 }
 
 export function NotificationsAppearancePage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Notifications, Appearance & Storage" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.notifAppearanceTitle')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-3">
-          <h2 className="text-sm font-bold">Appearance</h2>
+          <h2 className="text-sm font-bold">{t('settings.appearance')}</h2>
           <ThemeToggle />
-          <h2 className="pt-2 text-sm font-bold">Language (Instant Switch)</h2>
+          <h2 className="pt-2 text-sm font-bold">{t('settings.languageInstant')}</h2>
           <LanguageSwitcher />
         </div>
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-3">
-          <h2 className="text-sm font-bold">Notification Controls</h2>
+          <h2 className="text-sm font-bold">{t('settings.notifControls')}</h2>
           <label className="flex min-h-[48px] items-center justify-between cursor-pointer">
-            <span className="text-sm font-medium">Hide message text on lock screen</span>
+            <span className="text-sm font-medium">{t('settings.hideLockPreview')}</span>
             <input
               type="checkbox"
               checked={db.notifications.hidePreviewOnLockScreen}
@@ -346,7 +426,7 @@ export function NotificationsAppearancePage() {
             />
           </label>
           <label className="flex min-h-[48px] items-center justify-between cursor-pointer">
-            <span className="text-sm font-medium">Message Notifications</span>
+            <span className="text-sm font-medium">{t('settings.messageNotifs')}</span>
             <input
               type="checkbox"
               checked={db.notifications.messageNotifications}
@@ -357,7 +437,7 @@ export function NotificationsAppearancePage() {
             />
           </label>
           <label className="flex min-h-[48px] items-center justify-between cursor-pointer">
-            <span className="text-sm font-medium">Group Notifications</span>
+            <span className="text-sm font-medium">{t('settings.groupNotifs')}</span>
             <input
               type="checkbox"
               checked={db.notifications.groupNotifications}
@@ -370,14 +450,16 @@ export function NotificationsAppearancePage() {
         </div>
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2">
-          <h2 className="text-sm font-bold">Local Encrypted Cache & Storage</h2>
+          <h2 className="text-sm font-bold">
+            {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.localCacheE2eeTitle') : t('settings.localCacheTitle')}
+          </h2>
           <div className="flex justify-between text-xs">
-            <span>Encrypted Media Cache</span>
-            <span className="font-mono-code font-bold">14.2 MB</span>
+            <span>{FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.mediaCacheE2eeLabel') : t('settings.mediaCacheLabel')}</span>
+            <bdi dir="ltr" className="font-mono-code font-bold">14.2 MB</bdi>
           </div>
           <div className="flex justify-between text-xs">
-            <span>Local Cipher Keys & Sessions</span>
-            <span className="font-mono-code font-bold">128 KB</span>
+            <span>{t('settings.cipherKeysLabel')}</span>
+            <bdi dir="ltr" className="font-mono-code font-bold">128 KB</bdi>
           </div>
         </div>
       </main>
@@ -386,34 +468,35 @@ export function NotificationsAppearancePage() {
 }
 
 export function HelpSupportPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const pushToast = useAppStore((s) => s.pushToast);
   const [issue, setIssue] = useState('');
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Help & Support" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.helpSupportTitle')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-5 space-y-3">
-          <h2 className="text-base font-bold">Report a Technical Problem</h2>
+          <h2 className="text-base font-bold">{t('settings.reportProblemTitle')}</h2>
           <p className="text-xs text-[var(--nv-on-surface-variant)]">
-            Support diagnostics never include message plaintext or private encryption keys.
+            {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.reportProblemE2eeDesc') : t('settings.reportProblemDemoDesc')}
           </p>
           <textarea
             rows={4}
             value={issue}
             onChange={(e) => setIssue(e.target.value)}
-            placeholder="Describe what happened..."
+            placeholder={t('settings.describeIssue')}
             className="w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] p-3 text-sm"
           />
           <Button
             onClick={() => {
               if (!issue.trim()) return;
               setIssue('');
-              pushToast('Support ticket submitted without private keys', 'success');
+              pushToast(t('settings.supportSubmittedToast'), 'success');
             }}
           >
-            Submit Support Request
+            {t('settings.submitSupport')}
           </Button>
         </div>
       </main>
@@ -422,6 +505,7 @@ export function HelpSupportPage() {
 }
 
 export function DeleteAccountPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const signOut = useAppStore((s) => s.signOut);
   const pushToast = useAppStore((s) => s.pushToast);
@@ -436,40 +520,40 @@ export function DeleteAccountPage() {
     a.download = 'nova-chat-account-export.json';
     a.click();
     URL.revokeObjectURL(url);
-    pushToast('Account metadata exported as JSON', 'success');
+    pushToast(t('settings.exportedToast'), 'success');
   };
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Export Data & Delete Account" onBack={() => navigate('/settings')} />
+      <PageTopBar title={t('settings.deleteAccount')} onBack={() => navigate('/settings')} />
       <main className="mx-auto max-w-xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-5 space-y-3">
-          <h2 className="text-base font-bold">Export Account Metadata</h2>
+          <h2 className="text-base font-bold">{t('settings.exportAccountMeta')}</h2>
           <p className="text-xs text-[var(--nv-on-surface-variant)]">
-            Download a JSON archive of your profile, privacy settings, and device identifiers.
+            {t('settings.exportAccountDesc')}
           </p>
           <Button variant="secondary" onClick={exportJson}>
             <Download className="h-4 w-4" />
-            <span>Download My Data (JSON)</span>
+            <span>{t('settings.downloadJson')}</span>
           </Button>
         </div>
 
         <div className="rounded-2xl border border-red-500/40 bg-red-500/5 p-5 space-y-3">
-          <h2 className="text-base font-bold text-[var(--nv-danger)]">Delete NOVA Account</h2>
+          <h2 className="text-base font-bold text-[var(--nv-danger)]">{t('settings.deleteAccountHeading')}</h2>
           <p className="text-xs text-[var(--nv-on-surface-variant)]">
-            Deleting your account removes your profile, revokes all linked devices, and erases synced contact hashes. Old encrypted chat history cannot be recovered.
+            {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('settings.deleteAccountWarnE2ee') : t('settings.deleteAccountWarnDemo')}
           </p>
           <Button variant="destructive" onClick={() => setConfirmOpen(true)}>
             <Trash2 className="h-4 w-4" />
-            <span>Delete My Account Permanently</span>
+            <span>{t('settings.deleteAccountBtn')}</span>
           </Button>
         </div>
 
         <ConfirmDialog
           open={confirmOpen}
-          title="Confirm Permanent Account Deletion?"
-          description="Your profile, local keys, and contact hashes will be deleted."
-          confirmLabel="Delete Account"
+          title={t('settings.confirmDeleteTitle')}
+          description={t('settings.confirmDeleteDesc')}
+          confirmLabel={t('settings.deleteConfirmBtn')}
           destructive
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {
@@ -485,17 +569,18 @@ export function DeleteAccountPage() {
 }
 
 export function GlobalStatePage({ kind }: { kind: 'offline' | 'permission-denied' | 'error' }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   return (
     <AppShell>
-      <PageTopBar title="System State Preview" onBack={() => navigate(-1)} />
+      <PageTopBar title={t('settings.systemStateTitle')} onBack={() => navigate(-1)} />
       <main className="mx-auto max-w-2xl p-6">
         {kind === 'offline' && (
           <div className="space-y-4">
             <OfflineBanner />
             <ErrorState
-              title="Network Offline"
-              description="Messages you send while offline remain queued locally and retry automatically when connected."
+              title={t('states.offlineTitle')}
+              description={t('states.offlineDesc')}
               onRetry={() => navigate('/chats')}
             />
           </div>

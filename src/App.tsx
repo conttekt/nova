@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   BrowserRouter,
+  Link,
   Navigate,
   Outlet,
   Route,
   Routes,
   useLocation,
-  useSearchParams,
 } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
 import { ToastViewport } from '@/src/components/common/StatesAndModals';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
+import { novaService } from '@/src/lib/services';
+import { isSupabaseConfigured } from '@/src/lib/supabase';
 import { useAppStore } from '@/src/store/useAppStore';
 import {
   EmailEntryPage,
@@ -30,6 +35,7 @@ import {
   MediaLinksDocsPage,
   MessageSearchPage,
   NewChatDiscoverPage,
+  NewGroupPage,
 } from '@/src/pages/chats/ChatExtrasPages';
 import {
   CreateStatusPage,
@@ -94,14 +100,7 @@ function RequireUserAuth() {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const hasProfile = useAppStore((s) => s.hasProfile);
   const newDeviceConfirmed = useAppStore((s) => s.newDeviceConfirmed);
-  const completeProfileSetup = useAppStore((s) => s.completeProfileSetup);
-  const [searchParams] = useSearchParams();
   const location = useLocation();
-
-  if (searchParams.get('autostart') === '1' && !isAuthenticated) {
-    completeProfileSetup();
-    return <Outlet />;
-  }
 
   if (!isAuthenticated) {
     return <Navigate to="/welcome" state={{ from: location }} replace />;
@@ -134,27 +133,43 @@ function RequireAdminAuth() {
 }
 
 function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--nv-surface)] p-6 text-center text-[var(--nv-on-surface)]">
-      <h1 className="text-3xl font-extrabold">404 — Page Not Found</h1>
+      <h1 className="text-3xl font-extrabold">{t('states.notFoundTitle')}</h1>
       <p className="mt-2 text-sm text-[var(--nv-on-surface-variant)]">
-        The requested NOVA Chat route does not exist.
+        {t('states.notFoundDesc')}
       </p>
-      <a
-        href="/chats"
+      <Link
+        to="/chats"
         className="mt-5 inline-flex min-h-[48px] items-center rounded-xl bg-[var(--nv-primary-container)] px-5 text-sm font-semibold text-white"
       >
-        Return to Chats
-      </a>
+        {t('states.returnToChats')}
+      </Link>
     </div>
   );
 }
 
 export default function App() {
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+
+  useEffect(() => {
+    document.title = FEATURE_FLAGS.ENABLE_REAL_E2EE
+      ? 'NOVA Chat — End-to-End Encrypted Messaging'
+      : 'NOVA Chat — Private Messaging Preview';
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && isSupabaseConfigured) {
+      void novaService.hydrateFromSupabase();
+    }
+  }, [isAuthenticated]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
+        <ErrorBoundary>
+          <Routes>
           {/* Public Auth & Onboarding Routes */}
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/auth/phone" element={<PhoneRegistrationPage />} />
@@ -178,6 +193,7 @@ export default function App() {
             <Route path="/chats/:id/search" element={<MessageSearchPage />} />
             <Route path="/chats/:id/media" element={<MediaLinksDocsPage />} />
 
+            <Route path="/groups/new" element={<NewGroupPage />} />
             <Route path="/groups/:id" element={<ConversationPage />} />
             <Route path="/groups/:id/info" element={<GroupInfoPage />} />
             <Route path="/groups/:id/invite" element={<GroupInvitePage />} />
@@ -236,7 +252,8 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+          </Routes>
+        </ErrorBoundary>
         <ToastViewport />
       </BrowserRouter>
     </QueryClientProvider>

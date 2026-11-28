@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import i18n, { applyDocumentLanguage } from '@/src/i18n';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import type {
   AdminUserRecord,
   CallKind,
@@ -47,7 +48,7 @@ interface AppStoreState {
   setLanguage: (lang: LanguageCode) => void;
   setPendingPhone: (phone: string) => void;
   setPendingEmail: (email: string) => void;
-  completeAuth: (opts?: { hasProfile?: boolean; newDeviceConfirmed?: boolean }) => void;
+  completeAuth: (opts?: { hasProfile?: boolean; newDeviceConfirmed?: boolean; userId?: string }) => void;
   completeProfileSetup: () => void;
   confirmNewDevice: () => void;
   signOut: () => void;
@@ -85,6 +86,15 @@ function writeLocal<T>(key: string, val: T): void {
   }
 }
 
+function removeLocal(key: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
 export function applyThemeToDocument(mode: ThemeMode): void {
   if (typeof document === 'undefined') return;
   const prefersDark =
@@ -111,13 +121,21 @@ const initialAuth = readLocal<{
   newDeviceConfirmed: false,
   currentUserId: 'usr-me',
 });
-const initialAdmin = readLocal<{
-  adminUser: AdminUserRecord | null;
-  adminMfaVerified: boolean;
-}>('nova_admin_auth', {
-  adminUser: null,
-  adminMfaVerified: false,
-});
+
+// Never read admin session from localStorage outside explicit VITE_DEMO_MODE=true
+const initialAdmin = FEATURE_FLAGS.DEMO_MODE
+  ? readLocal<{
+      adminUser: AdminUserRecord | null;
+      adminMfaVerified: boolean;
+    }>('nova_admin_auth', {
+      adminUser: null,
+      adminMfaVerified: false,
+    })
+  : { adminUser: null, adminMfaVerified: false };
+
+if (!FEATURE_FLAGS.DEMO_MODE) {
+  removeLocal('nova_admin_auth');
+}
 
 applyThemeToDocument(initialTheme);
 applyDocumentLanguage(initialLanguage);
@@ -129,8 +147,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   hasProfile: initialAuth.hasProfile,
   newDeviceConfirmed: initialAuth.newDeviceConfirmed,
   currentUserId: initialAuth.currentUserId,
-  pendingPhone: '+92 300 5550199',
-  pendingEmail: 'sara.khan@nova-mail.example',
+  pendingPhone: FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? '+92 300 5550199' : '',
+  pendingEmail: FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sara.khan@nova-mail.example' : '',
   offlineSimulated: false,
   permissionDeniedKind: null,
   simulatedErrorMessage: null,
@@ -163,7 +181,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       isAuthenticated: true,
       hasProfile: opts?.hasProfile ?? get().hasProfile,
       newDeviceConfirmed: opts?.newDeviceConfirmed ?? true,
-      currentUserId: 'usr-me',
+      currentUserId: opts?.userId ?? get().currentUserId ?? 'usr-me',
     };
     writeLocal('nova_auth', next);
     set(next);
@@ -174,7 +192,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       isAuthenticated: true,
       hasProfile: true,
       newDeviceConfirmed: true,
-      currentUserId: 'usr-me',
+      currentUserId: get().currentUserId || 'usr-me',
     };
     writeLocal('nova_auth', next);
     set(next);
@@ -215,7 +233,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   endCallSession: () => set({ activeCall: null }),
 
   setAdminSession: (adminUser, adminMfaVerified) => {
-    writeLocal('nova_admin_auth', { adminUser, adminMfaVerified });
+    if (FEATURE_FLAGS.DEMO_MODE) {
+      writeLocal('nova_admin_auth', { adminUser, adminMfaVerified });
+    } else {
+      removeLocal('nova_admin_auth');
+    }
     set({ adminUser, adminMfaVerified });
   },
 

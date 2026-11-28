@@ -21,6 +21,7 @@ import {
 } from '@/src/components/common/CoreUI';
 import { OfflineBanner } from '@/src/components/common/StatesAndModals';
 import { AiBadge, AiConfirmCard } from '@/src/components/ai/AiComponents';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -43,9 +44,7 @@ export function NovaAiAssistantPage() {
 
     if (simState !== 'normal') {
       pushToast(
-        simState === 'unavailable'
-          ? 'NOVA AI worker unavailable right now — try again shortly.'
-          : 'AI request failed. Tap Retry to resend.',
+        simState === 'unavailable' ? t('ai.unavailableToast') : t('ai.failedToast'),
         'danger'
       );
       return;
@@ -64,8 +63,15 @@ export function NovaAiAssistantPage() {
       timerRef.current = null;
     }
     setGenerating(false);
-    pushToast('Generation stopped', 'info');
+    pushToast(t('ai.stoppedToast'), 'info');
   };
+
+  const quickPrompts = [
+    t('ai.presetDraft'),
+    t('ai.presetTranslate'),
+    t('ai.presetSummarize'),
+    t('ai.presetPrivacy'),
+  ];
 
   return (
     <AppShell>
@@ -75,10 +81,10 @@ export function NovaAiAssistantPage() {
         subtitle={t('ai.subtitle')}
         rightSlot={
           <div className="flex items-center gap-1">
-            <IconButton label="AI state diagnostics" onClick={() => navigate('/ai/states')}>
+            <IconButton label={t('ai.statesTitle')} onClick={() => navigate('/ai/states')}>
               <Bot className="h-5 w-5" />
             </IconButton>
-            <IconButton label="AI privacy settings" onClick={() => navigate('/settings/ai')}>
+            <IconButton label={t('ai.privacySettings')} onClick={() => navigate('/settings/ai')}>
               <Settings className="h-5 w-5" />
             </IconButton>
           </div>
@@ -91,25 +97,27 @@ export function NovaAiAssistantPage() {
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-[var(--nv-primary)] shrink-0" />
             <span className="font-medium text-[var(--nv-on-surface)]">
-              {t('ai.onlySelectedNotice')} Keys live only in backend Workers.
+              {t('ai.onlySelectedNotice')} {t('ai.keysBackendOnly')}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            {(['normal', 'unavailable', 'error'] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setSimState(st)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-bold uppercase cursor-pointer ${
-                  simState === st
-                    ? 'bg-[var(--nv-primary-container)] text-white'
-                    : 'bg-[var(--nv-surface-lowest)] text-[var(--nv-on-surface-variant)]'
-                }`}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
+          {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
+            <div className="flex items-center gap-1.5">
+              {(['normal', 'unavailable', 'error'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setSimState(st)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-bold uppercase cursor-pointer ${
+                    simState === st
+                      ? 'bg-[var(--nv-primary-container)] text-white'
+                      : 'bg-[var(--nv-surface-lowest)] text-[var(--nv-on-surface-variant)]'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Simulated Unavailable / Error Banner */}
@@ -118,9 +126,7 @@ export function NovaAiAssistantPage() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-[var(--nv-danger)]" />
               <span>
-                {simState === 'unavailable'
-                  ? 'AI Service Unavailable (Cloudflare AI Gateway timeout)'
-                  : 'Error generating AI response'}
+                {simState === 'unavailable' ? t('ai.unavailableBanner') : t('ai.errorBanner')}
               </span>
             </div>
             <Button size="sm" variant="secondary" onClick={() => setSimState('normal')}>
@@ -157,12 +163,12 @@ export function NovaAiAssistantPage() {
                     onConfirm={async () => {
                       const res = await novaService.resolveAiProposal(msg.id, 'confirmed');
                       if (res.executed) {
-                        pushToast('Confirmed action executed', 'success');
+                        pushToast(t('ai.actionConfirmedToast'), 'success');
                       }
                     }}
                     onCancel={async () => {
                       await novaService.resolveAiProposal(msg.id, 'cancelled');
-                      pushToast('AI action cancelled', 'info');
+                      pushToast(t('ai.actionCancelledToast'), 'info');
                     }}
                   />
                 )}
@@ -174,7 +180,7 @@ export function NovaAiAssistantPage() {
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--nv-surface-low)] px-4 py-3 text-xs">
               <div className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin text-[var(--nv-primary)]" />
-                <span className="font-semibold">NOVA AI is generating...</span>
+                <span className="font-semibold">{t('ai.generatingText')}</span>
               </div>
               <Button size="sm" variant="destructive" onClick={stopGenerating}>
                 <Square className="h-3.5 w-3.5" />
@@ -186,16 +192,11 @@ export function NovaAiAssistantPage() {
 
         {/* Quick Prompts */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {[
-            'Draft a reply to send to Elena',
-            'Translate last message into Urdu',
-            'Summarize selected messages',
-            'Prepare a privacy change for Read Receipts',
-          ].map((preset) => (
+          {quickPrompts.map((preset) => (
             <button
               key={preset}
               type="button"
-              onClick={() => sendPrompt(preset)}
+              onClick={() => void sendPrompt(preset)}
               className="shrink-0 min-h-[40px] rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] px-3 text-xs font-semibold text-[var(--nv-on-surface)] hover:border-[var(--nv-primary)] cursor-pointer"
             >
               <Sparkles className="me-1.5 inline h-3.5 w-3.5 text-[var(--nv-tertiary)]" />
@@ -208,7 +209,7 @@ export function NovaAiAssistantPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            sendPrompt();
+            void sendPrompt();
           }}
           className="flex gap-2"
         >
@@ -221,7 +222,7 @@ export function NovaAiAssistantPage() {
           />
           <Button type="submit" disabled={!prompt.trim() || generating}>
             <Send className="h-4 w-4 rtl:rotate-180" />
-            <span className="hidden sm:inline">Ask</span>
+            <span className="hidden sm:inline">{t('ai.askBtn')}</span>
           </Button>
         </form>
       </main>
@@ -230,60 +231,62 @@ export function NovaAiAssistantPage() {
 }
 
 export function AiStatesPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="NOVA AI Response States" onBack={() => navigate('/ai')} />
+      <PageTopBar title={t('ai.statesTitle')} onBack={() => navigate('/ai')} />
       <main className="mx-auto max-w-3xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-[var(--nv-primary)]">1. Generating State</span>
+            <span className="text-xs font-bold uppercase text-[var(--nv-primary)]">{t('ai.stateGenerating')}</span>
             <AiBadge />
           </div>
           <div className="flex items-center gap-2 text-sm">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--nv-primary)]" />
-            <span>Streaming summary via Cloudflare Worker proxy...</span>
+            <span>{t('ai.stateGeneratingDesc')}</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2">
-          <span className="text-xs font-bold uppercase text-amber-600">2. Stopped by User</span>
+          <span className="text-xs font-bold uppercase text-amber-600">{t('ai.stateStopped')}</span>
           <p className="text-sm text-[var(--nv-on-surface-variant)]">
-            Generation stopped safely before completion. Partial output discarded.
+            {t('ai.stateStoppedDesc')}
           </p>
         </div>
 
         <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 space-y-2">
-          <span className="text-xs font-bold uppercase text-[var(--nv-danger)]">3. Unavailable / Timeout</span>
-          <p className="text-sm">AI gateway rate limit or network timeout reached. Chats remain unaffected.</p>
+          <span className="text-xs font-bold uppercase text-[var(--nv-danger)]">{t('ai.stateUnavailable')}</span>
+          <p className="text-sm">{t('ai.stateUnavailableDesc')}</p>
         </div>
 
-        <Button onClick={() => navigate('/ai')}>Return to Live NOVA AI</Button>
+        <Button onClick={() => navigate('/ai')}>{t('ai.returnToAi')}</Button>
       </main>
     </AppShell>
   );
 }
 
 export function AiSettingsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
 
   const rows: Array<{ key: keyof typeof db.aiSettings; label: string; desc: string }> = [
-    { key: 'assistantEnabled', label: 'Enable NOVA AI Assistant', desc: 'Allows invoking NOVA AI manually from chats or the AI tab.' },
-    { key: 'smartRepliesEnabled', label: 'Editable Smart Replies', desc: 'Suggest short replies for messages you select. Never sends automatically.' },
-    { key: 'translationEnabled', label: 'Urdu ↔ English Translation', desc: 'Translate user-selected messages between Urdu and English.' },
-    { key: 'saveAiHistory', label: 'Save AI Session Locally', desc: 'Keep assistant prompts in local device storage.' },
+    { key: 'assistantEnabled', label: t('ai.toggleAssistant'), desc: t('ai.toggleAssistantDesc') },
+    { key: 'smartRepliesEnabled', label: t('ai.toggleSmartReplies'), desc: t('ai.toggleSmartRepliesDesc') },
+    { key: 'translationEnabled', label: t('ai.toggleTranslation'), desc: t('ai.toggleTranslationDesc') },
+    { key: 'saveAiHistory', label: t('ai.toggleHistory'), desc: t('ai.toggleHistoryDesc') },
   ];
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="NOVA AI Privacy & Controls" onBack={() => navigate(-1)} />
+      <PageTopBar title={t('ai.privacySettings')} onBack={() => navigate(-1)} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2 text-xs text-[var(--nv-on-surface-variant)]">
-          <p className="font-bold text-[var(--nv-on-surface)]">Strict Zero-Implicit-Access Guarantee</p>
+          <p className="font-bold text-[var(--nv-on-surface)]">{t('ai.privacyGuaranteeTitle')}</p>
           <p>
-            Because NOVA chats are end-to-end encrypted, NOVA AI never reads your inbox or background conversations. Only messages you explicitly select are sent to the backend AI proxy.
+            {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('ai.e2eePrivacyNote') : t('ai.demoPrivacyNote')}
           </p>
         </div>
 
@@ -309,11 +312,11 @@ export function AiSettingsPage() {
           className="w-full"
           onClick={() => {
             novaService.clearAiHistory();
-            pushToast('AI conversation history cleared', 'success');
+            pushToast(t('ai.historyClearedToast'), 'success');
           }}
         >
           <Trash2 className="h-4 w-4" />
-          <span>Clear AI History</span>
+          <span>{t('ai.clearHistory')}</span>
         </Button>
       </main>
     </AppShell>

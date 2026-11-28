@@ -49,7 +49,15 @@ export interface DeviceSession {
   suspicious?: boolean;
 }
 
-export type MessageKind = 'text' | 'image' | 'video' | 'document' | 'voice' | 'system';
+export type MessageKind =
+  | 'text'
+  | 'image'
+  | 'video'
+  | 'document'
+  | 'voice'
+  | 'location'
+  | 'contact'
+  | 'system';
 export type MessageDeliveryState = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 
 export interface MessageReaction {
@@ -58,12 +66,50 @@ export interface MessageReaction {
   emoji: string;
 }
 
+export interface EncryptedMediaKeyPayload {
+  keyB64: string;
+  ivB64: string;
+  mimeType: string;
+  sha256: string;
+  originalName: string;
+  sizeBytes: number;
+  bucket?: 'attachments' | 'avatars' | 'status-media';
+  storagePath?: string;
+}
+
 export interface EncryptedEnvelope {
   cipherVersion: 'placeholder-v1' | 'libsignal-pqxdh-v1';
   ciphertext: string;
   recipients: string[];
   senderDeviceId: string;
   isPlaceholder: boolean;
+  mediaKey?: EncryptedMediaKeyPayload;
+}
+
+export interface AttachmentMetadata {
+  id: string;
+  messageId: string;
+  uploaderId: string;
+  bucket: 'attachments' | 'avatars' | 'status-media';
+  storagePath: string;
+  thumbnailPath?: string;
+  sizeBytes: number;
+  mimeType: string;
+  encryptedSha256: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  createdAt: string;
+}
+
+export interface GroupInviteRecord {
+  id: string;
+  conversationId: string;
+  code: string;
+  createdBy: string;
+  expiresAt?: string;
+  revokedAt?: string;
+  createdAt: string;
 }
 
 export interface Message {
@@ -75,10 +121,18 @@ export interface Message {
   /** Decrypted client-side display text (in real Supabase mode decrypted via E2EECipher) */
   text: string;
   envelope?: EncryptedEnvelope;
+  mediaId?: string;
   mediaUrl?: string;
+  thumbnailUrl?: string;
+  mediaMime?: string;
   mediaName?: string;
   mediaSize?: string;
+  mediaBytes?: number;
   durationSec?: number;
+  uploadProgress?: number;
+  uploadCancelled?: boolean;
+  location?: { lat: number; lng: number; label: string };
+  contactCard?: { userId?: string; displayName: string; username?: string; phone?: string };
   replyToId?: string;
   replyPreview?: { senderName: string; text: string };
   forwarded?: boolean;
@@ -104,6 +158,7 @@ export interface Conversation {
   id: string;
   type: 'direct' | 'group';
   title: string;
+  description?: string;
   avatarColor: string;
   avatarUrl?: string;
   peerUserId?: string;
@@ -111,6 +166,8 @@ export interface Conversation {
   inviteCode?: string;
   onlyAdminsCanSend?: boolean;
   onlyAdminsCanEditInfo?: boolean;
+  onlyAdminsCanAdd?: boolean;
+  pinnedMessageId?: string | null;
   pinned: boolean;
   archived: boolean;
   mutedUntil?: string | null;

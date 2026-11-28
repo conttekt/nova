@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '@/src/store/useAppStore';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { useTranslation } from 'react-i18next';
 import type { LanguageCode, ThemeMode } from '@/src/types/nova';
 
@@ -63,6 +64,7 @@ export function Avatar({
   isGroup?: boolean;
   imageUrl?: string;
 }) {
+  const { t } = useTranslation();
   const dims = {
     sm: 'h-9 w-9 text-xs',
     md: 'h-11 w-11 text-sm',
@@ -87,7 +89,7 @@ export function Avatar({
       {online && (
         <span
           className="absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-[var(--nv-surface-lowest)] bg-[var(--nv-success)]"
-          aria-label="Online"
+          aria-label={t('app.online')}
         />
       )}
     </div>
@@ -198,6 +200,7 @@ export function PhoneInput({
   error?: string | null;
   label?: string;
 }) {
+  const { t } = useTranslation();
   const codes = [
     { code: '+92', label: 'PK +92' },
     { code: '+1', label: 'US +1' },
@@ -214,7 +217,7 @@ export function PhoneInput({
       )}
       <div className="flex gap-2" dir="ltr">
         <select
-          aria-label="Country dialing code"
+          aria-label={t('app.countryCode')}
           value={countryCode}
           onChange={(e) => onCountryCodeChange(e.target.value)}
           className="min-h-[48px] rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] px-3 text-sm font-semibold text-[var(--nv-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--nv-primary)]"
@@ -252,6 +255,7 @@ export function OtpInput({
   length?: number;
   error?: string | null;
 }) {
+  const { t } = useTranslation();
   const digits = Array.from({ length }, (_, idx) => value[idx] ?? '');
   const handleInput = (idx: number, raw: string) => {
     const clean = raw.replace(/\D/g, '').slice(-1);
@@ -279,7 +283,7 @@ export function OtpInput({
             type="text"
             inputMode="numeric"
             maxLength={1}
-            aria-label={`Verification digit ${idx + 1}`}
+            aria-label={t('app.verificationDigit', { num: idx + 1 })}
             value={digit}
             onChange={(e) => handleInput(idx, e.target.value)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
@@ -307,6 +311,7 @@ export function SearchField({
   placeholder: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`relative flex items-center ${className}`}>
       <Search className="pointer-events-none absolute start-3.5 h-4 w-4 text-[var(--nv-outline)]" aria-hidden="true" />
@@ -321,7 +326,7 @@ export function SearchField({
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="Clear search"
+          aria-label={t('app.clearSearch')}
           className="absolute end-1 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--nv-outline)] hover:text-[var(--nv-on-surface)]"
         >
           <X className="h-4 w-4" />
@@ -368,8 +373,23 @@ export function Tabs<T extends string>({
   );
 }
 
+export function DemoModeBanner() {
+  const { t } = useTranslation();
+  if (FEATURE_FLAGS.ENABLE_REAL_E2EE && !FEATURE_FLAGS.DEMO_MODE) return null;
+
+  return (
+    <div
+      role="status"
+      className="border-b border-amber-500/35 bg-amber-500/12 px-4 py-1.5 text-center text-xs font-semibold text-[var(--nv-on-surface)]"
+    >
+      {t('app.demoModeBanner')}
+    </div>
+  );
+}
+
 export function EncryptionBanner({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
+  const isReal = FEATURE_FLAGS.ENABLE_REAL_E2EE;
   return (
     <div
       className={`flex items-center gap-2 rounded-xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-low)] px-3 ${
@@ -378,14 +398,17 @@ export function EncryptionBanner({ compact = false }: { compact?: boolean }) {
     >
       <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--nv-primary)]" aria-hidden="true" />
       <span className="leading-snug">
-        <strong className="font-semibold text-[var(--nv-on-surface)]">{t('app.e2eeActive')}</strong>
-        {!compact && ` — ${t('app.e2eePlaceholderNote')}`}
+        <strong className="font-semibold text-[var(--nv-on-surface)]">
+          {isReal ? t('app.e2eeActive') : t('app.demoEncryptionActive')}
+        </strong>
+        {!compact && ` — ${isReal ? t('app.e2eeEnabledNote') : t('app.e2eePlaceholderNote')}`}
       </span>
     </div>
   );
 }
 
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
 
@@ -398,11 +421,11 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={() => toggle(language === 'en' ? 'ur' : 'en')}
-        aria-label="Switch language between English and Urdu"
+        aria-label={t('app.switchLanguage')}
         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 text-xs font-semibold text-[var(--nv-on-surface)] hover:bg-[var(--nv-surface-high)] cursor-pointer"
       >
         <Globe className="h-4 w-4 text-[var(--nv-primary)]" />
-        <span>{language === 'en' ? 'اردو (RTL)' : 'English'}</span>
+        <span>{language === 'en' ? t('settings.urdu') : 'English'}</span>
       </button>
     );
   }
@@ -420,7 +443,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               : 'border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] text-[var(--nv-on-surface)]'
           }`}
         >
-          <span>{code === 'en' ? 'English (LTR)' : 'اردو (RTL)'}</span>
+          <span>{code === 'en' ? t('settings.english') : t('settings.urdu')}</span>
           {language === code && <Check className="h-4 w-4" />}
         </button>
       ))}
@@ -429,6 +452,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 }
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
   const theme = useAppStore((s) => s.theme);
   const setTheme = useAppStore((s) => s.setTheme);
 
@@ -436,7 +460,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     const isDark = theme === 'dark';
     return (
       <IconButton
-        label={isDark ? 'Switch to Light theme' : 'Switch to Dark theme'}
+        label={isDark ? t('app.switchThemeLight') : t('app.switchThemeDark')}
         onClick={() => setTheme(isDark ? 'light' : 'dark')}
       >
         {isDark ? <Sun className="h-5 w-5 text-[var(--nv-tertiary)]" /> : <Moon className="h-5 w-5" />}
@@ -445,9 +469,9 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   }
 
   const options: Array<{ id: ThemeMode; label: string }> = [
-    { id: 'light', label: 'Light' },
-    { id: 'dark', label: 'Dark' },
-    { id: 'system', label: 'System' },
+    { id: 'light', label: t('app.themeLightShort') },
+    { id: 'dark', label: t('app.themeDarkShort') },
+    { id: 'system', label: t('app.themeSystemShort') },
   ];
 
   return (
@@ -481,11 +505,12 @@ export function PageTopBar({
   onBack?: () => void;
   rightSlot?: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-30 flex min-h-[60px] items-center justify-between gap-2 border-b border-[var(--nv-outline-variant)]/50 bg-[var(--nv-surface-lowest)]/90 px-3 backdrop-blur-md">
       <div className="flex min-w-0 items-center gap-2">
         {onBack && (
-          <IconButton label="Back" onClick={onBack}>
+          <IconButton label={t('nav.back')} onClick={onBack}>
             <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
           </IconButton>
         )}

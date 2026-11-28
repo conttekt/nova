@@ -15,9 +15,10 @@ import {
   UsersRound,
   X,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/src/store/useAppStore';
 import { RoleBadge } from '@/src/components/admin/AdminComponents';
-import { LanguageSwitcher, ThemeToggle } from '@/src/components/common/CoreUI';
+import { DemoModeBanner, LanguageSwitcher, ThemeToggle } from '@/src/components/common/CoreUI';
 
 export function AdminShell({
   title,
@@ -28,21 +29,22 @@ export function AdminShell({
   breadcrumb?: string;
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const adminUser = useAppStore((s) => s.adminUser);
   const setAdminSession = useAppStore((s) => s.setAdminSession);
   const navigate = useNavigate();
 
   const links = [
-    { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/admin/users', label: 'Users & Accounts', icon: Users },
-    { to: '/admin/reports', label: 'Reports & Queue', icon: Flag },
-    { to: '/admin/groups', label: 'Groups Moderation', icon: UsersRound },
-    { to: '/admin/fake-accounts', label: 'Fake Account Detection', icon: ShieldAlert },
-    { to: '/admin/ai', label: 'AI Config & Usage', icon: Bot },
-    { to: '/admin/analytics', label: 'Analytics & Statistics', icon: Activity },
-    { to: '/admin/audit', label: 'Audit Log', icon: FileCheck2 },
-    { to: '/admin/settings', label: 'Roles & Settings', icon: Settings },
+    { to: '/admin', label: t('admin.overview'), icon: LayoutDashboard, end: true },
+    { to: '/admin/users', label: t('admin.users'), icon: Users },
+    { to: '/admin/reports', label: t('admin.reports'), icon: Flag },
+    { to: '/admin/groups', label: t('admin.groups'), icon: UsersRound },
+    { to: '/admin/fake-accounts', label: t('admin.fakeAccounts'), icon: ShieldAlert },
+    { to: '/admin/ai', label: t('admin.aiUsage'), icon: Bot },
+    { to: '/admin/analytics', label: t('admin.analytics'), icon: Activity },
+    { to: '/admin/audit', label: t('admin.auditLog'), icon: FileCheck2 },
+    { to: '/admin/settings', label: t('admin.settings'), icon: Settings },
   ];
 
   const handleSignOut = () => {
@@ -59,15 +61,17 @@ export function AdminShell({
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-extrabold tracking-wide text-white uppercase">NOVA Admin</p>
+              <p className="text-sm font-extrabold tracking-wide text-white uppercase">
+                {t('admin.wordmark')}
+              </p>
               <p className="text-[10px] font-semibold uppercase tracking-widest text-blue-300">
-                Zero-Knowledge SecOps
+                {t('admin.secopsSubtitle')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t('admin.closeMenu')}
             onClick={() => setDrawerOpen(false)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 lg:hidden"
           >
@@ -75,7 +79,7 @@ export function AdminShell({
           </button>
         </div>
 
-        <nav className="space-y-1" aria-label="Admin sidebar navigation">
+        <nav className="space-y-1" aria-label={t('admin.sidebarAria')}>
           {links.map((item) => {
             const Icon = item.icon;
             return (
@@ -104,7 +108,9 @@ export function AdminShell({
         {adminUser && (
           <div className="rounded-xl bg-white/5 p-3">
             <p className="truncate text-xs font-bold text-white">{adminUser.name}</p>
-            <p className="truncate text-[11px] text-slate-400">{adminUser.email}</p>
+            <p className="truncate text-[11px] text-slate-400">
+              <bdi dir="ltr">{adminUser.email}</bdi>
+            </p>
             <div className="mt-2">
               <RoleBadge role={adminUser.role} />
             </div>
@@ -116,7 +122,7 @@ export function AdminShell({
           className="flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-red-500/15 px-3 text-xs font-semibold text-red-200 hover:bg-red-500/25 cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
-          <span>Sign Out of Admin</span>
+          <span>{t('admin.signOut')}</span>
         </button>
       </div>
     </div>
@@ -142,11 +148,12 @@ export function AdminShell({
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
+        <DemoModeBanner />
         <header className="sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-3 border-b border-[var(--nv-outline-variant)]/50 bg-[var(--nv-surface-lowest)]/95 px-4 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              aria-label="Open admin menu"
+              aria-label={t('admin.openMenu')}
               onClick={() => setDrawerOpen(true)}
               className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[var(--nv-outline-variant)] lg:hidden cursor-pointer"
             >

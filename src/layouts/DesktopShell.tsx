@@ -9,7 +9,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, LanguageSwitcher, Logo, ThemeToggle } from '@/src/components/common/CoreUI';
+import {
+  Avatar,
+  DemoModeBanner,
+  LanguageSwitcher,
+  Logo,
+  ThemeToggle,
+} from '@/src/components/common/CoreUI';
 import { BottomNav } from './MobileShell';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
 
@@ -34,14 +40,14 @@ export function DesktopRail() {
 
   return (
     <aside
-      aria-label="Desktop workspace rail"
+      aria-label={t('app.desktopRail')}
       className="hidden md:flex fixed inset-y-0 start-0 z-40 w-18 flex-col items-center justify-between border-e border-[var(--nv-outline-variant)]/50 bg-[var(--nv-surface-lowest)] py-4"
     >
       <div className="flex flex-col items-center gap-5">
         <button
           type="button"
           onClick={() => navigate('/chats')}
-          aria-label="NOVA Chat Home"
+          aria-label={t('app.homeLabel')}
           className="cursor-pointer"
         >
           <Logo compact />
@@ -84,10 +90,10 @@ export function DesktopRail() {
         <button
           type="button"
           onClick={() => navigate('/settings/profile')}
-          aria-label="Open my profile"
+          aria-label={t('app.openProfile')}
           className="cursor-pointer rounded-full p-1 hover:ring-2 hover:ring-[var(--nv-primary)]"
         >
-          <Avatar name={db.me.displayName} color={db.me.avatarColor} online size="sm" />
+          <Avatar name={db.me.displayName} color={db.me.avatarColor} imageUrl={db.me.avatarUrl} online size="sm" />
         </button>
       </div>
     </aside>
@@ -105,6 +111,7 @@ export function AppShell({
     <div className="min-h-screen bg-[var(--nv-surface)] text-[var(--nv-on-surface)]">
       <DesktopRail />
       <div className={`md:ps-18 ${hideBottomNav ? '' : 'pb-16 md:pb-0'}`}>
+        <DemoModeBanner />
         <div className="hidden md:flex items-center justify-end gap-2 border-b border-[var(--nv-outline-variant)]/40 bg-[var(--nv-surface-lowest)]/80 px-4 py-1.5">
           <LanguageSwitcher compact />
         </div>

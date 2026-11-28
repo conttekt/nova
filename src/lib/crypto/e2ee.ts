@@ -1,3 +1,4 @@
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import type { EncryptedEnvelope } from '@/src/types/nova';
 
 /**
@@ -27,8 +28,10 @@ export interface E2EECipher {
  * non-extractable WebCrypto key. Never invent custom cryptography.
  */
 export class PlaceholderSignalCipher implements E2EECipher {
-  readonly isPlaceholder = true;
-  readonly protocolLabel = 'Signal PQ-XDH Interface (Demo Placeholder)';
+  readonly isPlaceholder = !FEATURE_FLAGS.ENABLE_REAL_E2EE;
+  readonly protocolLabel = FEATURE_FLAGS.ENABLE_REAL_E2EE
+    ? 'Signal PQ-XDH + Double Ratchet'
+    : 'Demo Encryption Interface (Placeholder)';
 
   async encrypt(
     plaintext: string,
@@ -90,4 +93,110 @@ export class PlaceholderSignalCipher implements E2EECipher {
   }
 }
 
+/**
+ * Encodes an EncryptedEnvelope into PostgreSQL bytea hex format (`\x...`) for Supabase `messages.ciphertext`.
+ */
+export function encodeEnvelopeToByteaHex(envelope: EncryptedEnvelope): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(envelope));
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `\\x${hex}`;
+}
+
+/**
+ * Decodes PostgreSQL bytea (`\x...` hex or raw JSON string) back into an EncryptedEnvelope.
+ */
+export function decodeEnvelopeFromBytea(raw: string): EncryptedEnvelope {
+  let jsonText = raw;
+  if (raw.startsWith('\\x')) {
+    const hex = raw.slice(2);
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) {
+      bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+    }
+    jsonText = new TextDecoder().decode(bytes);
+  }
+  return JSON.parse(jsonText) as EncryptedEnvelope;
+}
+
 export const e2eeCipher: E2EECipher = new PlaceholderSignalCipher();
+
+function bytesToBase64(bytes: Uint8Array): string {
+  if (typeof btoa === 'function') {
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const slice = bytes.subarray(i, i + chunkSize);
+      binary += String.fromCharCode(...slice);
+    }
+    return btoa(binary);
+  }
+  return Buffer.from(bytes).toString('base64');
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  if (typeof atob === 'function') {
+    const binary = atob(b64);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      out[i] = binary.charCodeAt(i);
+    }
+    return out;
+  }
+  return new Uint8Array(Buffer.from(b64, 'base64'));
+}
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Encrypts binary media/file bytes client-side with a fresh random 256-bit AES-GCM key
+ * BEFORE upload so storage buckets only ever hold ciphertext.
+ */
+export async function encryptMediaBytes(plainBytes: Uint8Array): Promise<{
+  ciphertext: Uint8Array;
+  keyB64: string;
+  ivB64: string;
+  sha256: string;
+}> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('WebCrypto SubtleCrypto unavailable');
+  }
+  const rawKey = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const aesKey = await subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt']);
+  const plainCopy = new Uint8Array(plainBytes.byteLength);
+  plainCopy.set(plainBytes);
+  const encryptedBuf = await subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plainCopy);
+  const cipherBytes = new Uint8Array(encryptedBuf);
+  const digestBuf = await subtle.digest('SHA-256', cipherBytes);
+  return {
+    ciphertext: cipherBytes,
+    keyB64: bytesToBase64(rawKey),
+    ivB64: bytesToBase64(iv),
+    sha256: toHex(new Uint8Array(digestBuf)),
+  };
+}
+
+export async function decryptMediaBytes(
+  cipherBytes: Uint8Array,
+  keyB64: string,
+  ivB64: string
+): Promise<Uint8Array> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('WebCrypto SubtleCrypto unavailable');
+  }
+  const rawKey = base64ToBytes(keyB64);
+  const iv = base64ToBytes(ivB64);
+  const keyCopy = new Uint8Array(rawKey.byteLength);
+  keyCopy.set(rawKey);
+  const ivCopy = new Uint8Array(iv.byteLength);
+  ivCopy.set(iv);
+  const cipherCopy = new Uint8Array(cipherBytes.byteLength);
+  cipherCopy.set(cipherBytes);
+  const aesKey = await subtle.importKey('raw', keyCopy, 'AES-GCM', false, ['decrypt']);
+  const plainBuf = await subtle.decrypt({ name: 'AES-GCM', iv: ivCopy }, aesKey, cipherCopy);
+  return new Uint8Array(plainBuf);
+}

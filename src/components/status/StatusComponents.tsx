@@ -1,17 +1,29 @@
 import React from 'react';
 import { Avatar } from '@/src/components/common/CoreUI';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { Eye, Lock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { StatusItem } from '@/src/types/nova';
+
+function isVideoMediaUrl(mediaUrl?: string, kind?: string): boolean {
+  if (!mediaUrl || kind !== 'video') return false;
+  if (mediaUrl.startsWith('data:video/') || mediaUrl.startsWith('blob:')) {
+    return !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(mediaUrl);
+  }
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+}
 
 export function StatusRing({
   name,
   avatarColor,
+  avatarUrl,
   unread,
   muted,
   size = 'md',
 }: {
   name: string;
   avatarColor: string;
+  avatarUrl?: string;
   unread: boolean;
   muted?: boolean;
   size?: 'md' | 'lg';
@@ -27,7 +39,7 @@ export function StatusRing({
       }`}
     >
       <div className="rounded-full bg-[var(--nv-surface-lowest)] p-0.5">
-        <Avatar name={name} color={avatarColor} size={size} />
+        <Avatar name={name} color={avatarColor} imageUrl={avatarUrl} size={size} />
       </div>
     </div>
   );
@@ -35,11 +47,14 @@ export function StatusRing({
 
 export function StatusCard({
   status,
+  avatarUrl,
   onClick,
 }: {
   status: StatusItem;
+  avatarUrl?: string;
   onClick: () => void;
 }) {
+  const showVideo = isVideoMediaUrl(status.mediaUrl, status.kind);
   return (
     <button
       type="button"
@@ -48,11 +63,21 @@ export function StatusCard({
       style={{ backgroundColor: status.bgColor || '#131B2E' }}
     >
       {status.mediaUrl && (
-        <img
-          src={status.mediaUrl}
-          alt={status.caption || status.userName}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        showVideo ? (
+          <video
+            src={status.mediaUrl}
+            muted
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <img
+            src={status.mediaUrl}
+            alt={status.caption || status.userName}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
 
@@ -60,6 +85,7 @@ export function StatusCard({
         <StatusRing
           name={status.userName}
           avatarColor={status.userAvatarColor}
+          avatarUrl={avatarUrl}
           unread={!status.viewedByMe}
           muted={status.muted}
           size="md"
@@ -69,7 +95,9 @@ export function StatusCard({
       <div className="relative z-10">
         <p className="truncate text-xs font-bold text-white">{status.userName}</p>
         <p className="text-[10px] text-slate-200">
-          {new Date(status.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          <bdi dir="ltr">
+            {new Date(status.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </bdi>
         </p>
       </div>
     </button>
@@ -107,6 +135,7 @@ export function StoryViewer({
   stories,
   currentIndex,
   progressPct,
+  resolveAvatarUrl,
   onPrev,
   onNext,
   onClose,
@@ -118,6 +147,7 @@ export function StoryViewer({
   stories: StatusItem[];
   currentIndex: number;
   progressPct: number;
+  resolveAvatarUrl?: (userId: string) => string | undefined;
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
@@ -126,18 +156,32 @@ export function StoryViewer({
   onOpenViewers: (id: string) => void;
   isMine: boolean;
 }) {
+  const { t } = useTranslation();
   const [replyText, setReplyText] = React.useState('');
   const current = stories[currentIndex];
   if (!current) return null;
+  const showVideo = isVideoMediaUrl(current.mediaUrl, current.kind);
+  const currentAvatarUrl = resolveAvatarUrl?.(current.userId);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-between bg-slate-950 text-white">
       {current.mediaUrl && (
-        <img
-          src={current.mediaUrl}
-          alt={current.caption || current.userName}
-          className="absolute inset-0 h-full w-full object-cover opacity-85"
-        />
+        showVideo ? (
+          <video
+            src={current.mediaUrl}
+            controls
+            autoPlay
+            muted
+            playsInline
+            className="absolute inset-0 h-full w-full object-contain bg-black"
+          />
+        ) : (
+          <img
+            src={current.mediaUrl}
+            alt={current.caption || current.userName}
+            className="absolute inset-0 h-full w-full object-cover opacity-85"
+          />
+        )
       )}
       {!current.mediaUrl && (
         <div
@@ -145,21 +189,21 @@ export function StoryViewer({
           style={{ backgroundColor: current.bgColor || '#1E40AF' }}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/85" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/85" />
 
       {/* Top HUD */}
       <div className="relative z-10 mx-auto w-full max-w-xl p-4">
         <ProgressBars total={stories.length} currentIndex={currentIndex} progressPct={progressPct} />
         <div className="mt-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Avatar name={current.userName} color={current.userAvatarColor} size="sm" />
+            <Avatar name={current.userName} color={current.userAvatarColor} imageUrl={currentAvatarUrl} size="sm" />
             <div>
               <p className="text-sm font-bold text-white">{current.userName}</p>
               <p className="text-xs text-slate-300">
                 <bdi dir="ltr">
                   {new Date(current.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </bdi>{' '}
-                • 24h ephemeral
+                • {t('status.ephemeral24h')}
               </p>
             </div>
           </div>
@@ -177,7 +221,7 @@ export function StoryViewer({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close status viewer"
+              aria-label={t('status.closeViewer')}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-white/15 text-lg font-bold hover:bg-white/25 cursor-pointer"
             >
               ✕
@@ -190,13 +234,13 @@ export function StoryViewer({
       <div className="relative z-10 flex flex-1 items-center justify-center px-6">
         <button
           type="button"
-          aria-label="Previous status"
+          aria-label={t('status.prevStatus')}
           onClick={onPrev}
           className="absolute inset-y-0 start-0 w-1/3 cursor-pointer"
         />
         <button
           type="button"
-          aria-label="Next status"
+          aria-label={t('status.nextStatus')}
           onClick={onNext}
           className="absolute inset-y-0 end-0 w-1/3 cursor-pointer"
         />
@@ -239,18 +283,21 @@ export function StoryViewer({
             type="text"
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
-            placeholder={`Reply privately to ${current.userName}...`}
+            placeholder={t('status.replyPrivately', { name: current.userName })}
             className="min-h-[48px] flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--nv-accent)]"
           />
           <button
             type="submit"
             className="min-h-[48px] rounded-xl bg-[var(--nv-primary-container)] px-4 text-sm font-semibold text-white cursor-pointer"
           >
-            Send
+            {t('chats.send')}
           </button>
         </form>
         <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-300">
-          <Lock className="h-3 w-3" /> End-to-end encrypted status replies
+          <Lock className="h-3 w-3" />{' '}
+          {FEATURE_FLAGS.ENABLE_REAL_E2EE
+            ? t('status.e2eeReplyNotice')
+            : t('status.demoReplyNotice')}
         </p>
       </div>
     </div>

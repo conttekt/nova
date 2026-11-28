@@ -83,7 +83,7 @@ export function CallControls({
       {isVideo && (
         <button
           type="button"
-          aria-label={cameraOn ? 'Turn camera off' : 'Turn camera on'}
+          aria-label={cameraOn ? t('calls.camToggleOff') : t('calls.camToggleOn')}
           onClick={onToggleCamera}
           className={`flex min-h-[52px] min-w-[52px] flex-col items-center justify-center rounded-2xl px-3 text-xs font-semibold transition-colors cursor-pointer ${
             !cameraOn ? 'bg-white text-slate-950' : 'bg-white/15 text-white hover:bg-white/25'
@@ -135,6 +135,7 @@ export function ParticipantTile({
   participant: CallParticipant;
   isVideo: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`relative flex min-h-[160px] flex-col items-center justify-center overflow-hidden rounded-2xl border bg-slate-900 p-4 transition-all ${
@@ -157,14 +158,14 @@ export function ParticipantTile({
         <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
           {participant.muted ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-red-500/20 px-2 py-0.5 text-red-200">
-              <MicOff className="h-3 w-3" /> Muted
+              <MicOff className="h-3 w-3" /> {t('calls.mutedBadge')}
             </span>
           ) : participant.speaking ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-2 py-0.5 text-emerald-200">
-              <Mic className="h-3 w-3" /> Speaking
+              <Mic className="h-3 w-3" /> {t('calls.speakingBadge')}
             </span>
           ) : (
-            <span className="text-slate-400">Connected</span>
+            <span className="text-slate-400">{t('calls.connectedBadge')}</span>
           )}
         </div>
       </div>

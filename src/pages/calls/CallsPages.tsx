@@ -25,6 +25,7 @@ import {
   CallStateBanner,
   ParticipantGrid,
 } from '@/src/components/calls/CallComponents';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { formatDuration, useWebRTC } from '@/src/lib/webrtc/useWebRTC';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
@@ -37,7 +38,7 @@ export function CallsHistoryPage() {
   const db = useNovaDb();
   const startCallSession = useAppStore((s) => s.startCallSession);
 
-  const triggerDemoCall = (
+  const triggerCall = (
     peerName: string,
     avatarColor: string,
     kind: 'voice' | 'video',
@@ -67,16 +68,16 @@ export function CallsHistoryPage() {
       <OfflineBanner />
       <PageTopBar
         title={t('calls.title')}
-        subtitle="1:1 WebRTC & Group SFU Voice/Video"
+        subtitle={t('calls.subtitle')}
         rightSlot={
           <div className="flex items-center gap-1">
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => triggerDemoCall('Design Team', '#1E40AF', 'video', 'outgoing', true, 'conv-design-team')}
+              onClick={() => triggerCall('Design Team', '#1E40AF', 'video', 'outgoing', true, 'conv-design-team')}
             >
               <Users className="h-4 w-4" />
-              <span>Group Call</span>
+              <span>{t('calls.groupCallBtn')}</span>
             </Button>
           </div>
         }
@@ -88,31 +89,33 @@ export function CallsHistoryPage() {
           <span>{t('app.callNotE2eeNotice')}</span>
         </div>
 
-        {/* Quick Ring Simulations */}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => triggerDemoCall('Elena Rostova', '#0F766E', 'voice', 'incoming')}
-          >
-            <PhoneIncoming className="h-4 w-4 text-[var(--nv-success)]" />
-            <span>Simulate Incoming Voice</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => triggerDemoCall('David Kim', '#4338CA', 'video', 'incoming')}
-          >
-            <Video className="h-4 w-4 text-[var(--nv-primary)]" />
-            <span>Simulate Incoming Video</span>
-          </Button>
-        </div>
+        {/* Quick Ring Simulations (dev / demo mode only) */}
+        {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => triggerCall('Elena Rostova', '#0F766E', 'voice', 'incoming')}
+            >
+              <PhoneIncoming className="h-4 w-4 text-[var(--nv-success)]" />
+              <span>{t('calls.simIncomingVoice')}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => triggerCall('David Kim', '#4338CA', 'video', 'incoming')}
+            >
+              <Video className="h-4 w-4 text-[var(--nv-primary)]" />
+              <span>{t('calls.simIncomingVideo')}</span>
+            </Button>
+          </div>
+        )}
 
         {db.calls.length === 0 ? (
           <EmptyState
             icon={<Phone className="h-7 w-7" />}
-            title="No call history yet"
-            description="Place a NOVA voice or video call from any conversation."
+            title={t('calls.emptyTitle')}
+            description={t('calls.emptyDesc')}
           />
         ) : (
           <div className="space-y-2">
@@ -153,9 +156,9 @@ export function CallsHistoryPage() {
                   </button>
                   <div className="flex items-center gap-1">
                     <IconButton
-                      label={`Start ${call.kind} call with ${call.peerName}`}
+                      label={call.peerName}
                       onClick={() =>
-                        triggerDemoCall(
+                        triggerCall(
                           call.peerName,
                           call.avatarColor,
                           call.kind,
@@ -183,6 +186,7 @@ export function CallsHistoryPage() {
 }
 
 export function CallDetailsPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const db = useNovaDb();
@@ -207,7 +211,7 @@ export function CallDetailsPage() {
 
   return (
     <AppShell hideBottomNav>
-      <PageTopBar title="Call Details" onBack={() => navigate('/calls')} />
+      <PageTopBar title={t('calls.detailsTitle')} onBack={() => navigate('/calls')} />
       <main className="mx-auto max-w-xl space-y-4 p-4">
         <div className="rounded-3xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-6 text-center space-y-3">
           <div className="flex justify-center">
@@ -215,26 +219,31 @@ export function CallDetailsPage() {
           </div>
           <h2 className="text-xl font-bold">{call.peerName}</h2>
           <p className="text-xs font-semibold uppercase text-[var(--nv-on-surface-variant)]">
-            {call.isGroup ? 'NOVA Group Call' : call.kind === 'video' ? 'NOVA video call' : 'NOVA voice call'} • {call.state}
+            {call.isGroup
+              ? t('calls.groupCallLabel')
+              : call.kind === 'video'
+              ? t('calls.videoCall')
+              : t('calls.voiceCall')}{' '}
+            • {call.state}
           </p>
           <p className="font-mono-code text-sm tabular-nums">
-            Duration: {formatDuration(call.durationSec)}
+            {t('calls.duration', { duration: formatDuration(call.durationSec) })}
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <Button onClick={() => callBack('voice')}>
               <Phone className="h-4 w-4" />
-              <span>Voice Call</span>
+              <span>{t('calls.voiceCallBtn')}</span>
             </Button>
             <Button variant="secondary" onClick={() => callBack('video')}>
               <Video className="h-4 w-4" />
-              <span>Video Call</span>
+              <span>{t('calls.videoCallBtn')}</span>
             </Button>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4 space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--nv-on-surface-variant)]">
-            Participants ({call.participants.length})
+            {t('calls.participantsTitle', { count: call.participants.length })}
           </h3>
           {call.participants.map((p) => (
             <div key={p.userId} className="flex items-center gap-3 rounded-xl bg-[var(--nv-surface-low)] p-2.5">
@@ -295,7 +304,7 @@ export function CallRoomPage({
               {rtc.cameraOn ? (
                 <video ref={rtc.videoRef} autoPlay muted playsInline className="h-full w-full object-cover" />
               ) : (
-                <span className="text-[10px] font-bold text-slate-300">Cam Off</span>
+                <span className="text-[10px] font-bold text-slate-300">{t('calls.camOff')}</span>
               )}
             </div>
           </div>
@@ -314,14 +323,16 @@ export function CallRoomPage({
           <h1 className="text-2xl font-extrabold">{peerName}</h1>
           <p className="mt-1 font-mono-code text-sm text-blue-200 tabular-nums">
             {mode === 'out'
-              ? 'Ringing...'
+              ? t('calls.ringing')
               : mode === 'in'
-              ? `Incoming ${kind === 'video' ? t('calls.videoCall') : t('calls.voiceCall')}`
+              ? t('calls.incomingPrefix', {
+                  label: kind === 'video' ? t('calls.videoCall') : t('calls.voiceCall'),
+                })
               : formatDuration(rtc.elapsedSec)}
           </p>
         </div>
 
-        {mode === 'out' && (
+        {mode === 'out' && FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
           <Button
             size="sm"
             variant="tertiary"
@@ -330,7 +341,7 @@ export function CallRoomPage({
               navigate(`/call/active/${kind}`);
             }}
           >
-            Simulate Recipient Answer
+            {t('calls.simAnswer')}
           </Button>
         )}
       </div>
@@ -393,7 +404,7 @@ export function GroupCallRoomPage({ kind }: { kind: 'voice' | 'video' }) {
       (p) => !participants.some((part) => part.userId === p.id)
     );
     if (!next) {
-      pushToast('Max demo participants reached', 'info');
+      pushToast(t('calls.maxParticipants'), 'info');
       return;
     }
     setParticipants((prev) => [
@@ -407,7 +418,7 @@ export function GroupCallRoomPage({ kind }: { kind: 'voice' | 'video' }) {
         speaking: false,
       },
     ]);
-    pushToast(`${next.displayName} joined group call`, 'success');
+    pushToast(t('calls.joinedGroupCall', { name: next.displayName }), 'success');
   };
 
   const leaveCall = () => {
@@ -430,16 +441,18 @@ export function GroupCallRoomPage({ kind }: { kind: 'voice' | 'video' }) {
           <div>
             <h1 className="text-lg font-extrabold">{conv?.title || 'Design Team'}</h1>
             <p className="font-mono-code text-xs text-blue-200 tabular-nums">
-              {participants.length}/8 participants • {formatDuration(rtc.elapsedSec)}
+              {t('calls.participantsCount', { count: participants.length })} • {formatDuration(rtc.elapsedSec)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setReconnecting((r) => !r)}
-            className="min-h-[40px] rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold hover:bg-white/20 cursor-pointer"
-          >
-            {reconnecting ? 'Resolve Relay' : 'Simulate Reconnect'}
-          </button>
+          {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
+            <button
+              type="button"
+              onClick={() => setReconnecting((r) => !r)}
+              className="min-h-[40px] rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-semibold hover:bg-white/20 cursor-pointer"
+            >
+              {reconnecting ? t('calls.resolveRelay') : t('calls.simReconnect')}
+            </button>
+          )}
         </div>
 
         <CallStateBanner

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Camera,
   CheckCircle2,
   CloudDownload,
   Copy,
@@ -18,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Avatar,
   Button,
+  DemoModeBanner,
   LanguageSwitcher,
   Logo,
   OtpInput,
@@ -25,6 +27,9 @@ import {
   TextField,
   ThemeToggle,
 } from '@/src/components/common/CoreUI';
+import { AvatarCropModal } from '@/src/components/chat/MediaAndVoiceModals';
+import { welcomeHeroImg } from '@/src/assets/images';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { useAppStore } from '@/src/store/useAppStore';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
@@ -32,6 +37,7 @@ import { useNovaDb } from '@/src/hooks/useNovaDb';
 function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--nv-surface)] text-[var(--nv-on-surface)] flex flex-col">
+      <DemoModeBanner />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
         <Logo />
         <div className="flex items-center gap-2">
@@ -49,20 +55,13 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 export function WelcomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const completeProfileSetup = useAppStore((s) => s.completeProfileSetup);
   const pushToast = useAppStore((s) => s.pushToast);
-
-  useEffect(() => {
-    if (searchParams.get('autostart') === '1') {
-      completeProfileSetup();
-      navigate('/chats', { replace: true });
-    }
-  }, [searchParams, completeProfileSetup, navigate]);
+  const isE2ee = FEATURE_FLAGS.ENABLE_REAL_E2EE;
 
   const skipToDemo = () => {
     completeProfileSetup();
-    pushToast('Entered NOVA Chat demo workspace', 'success');
+    pushToast(t('welcome.enteredDemoToast'), 'success');
     navigate('/chats');
   };
 
@@ -73,34 +72,34 @@ export function WelcomePage() {
         <div className="lg:col-span-6 space-y-5">
           <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--nv-surface-container)] px-3 py-1.5 text-xs font-bold text-[var(--nv-primary)]">
             <span className="h-2 w-2 rounded-full bg-[var(--nv-success)]" />
-            <bdi dir="ltr">{t('welcome.badge')}</bdi>
+            <bdi dir="ltr">{isE2ee ? t('welcome.badge') : t('welcome.demoBadge')}</bdi>
           </div>
 
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--nv-on-surface)] sm:text-4xl">
             {t('welcome.title')}
           </h1>
           <p className="text-base text-[var(--nv-on-surface-variant)] leading-relaxed">
-            {t('welcome.subtitle')}
+            {isE2ee ? t('welcome.subtitle') : t('welcome.demoSubtitle')}
           </p>
 
           {/* Hero photo card matching welcome_to_nova */}
           <div className="relative overflow-hidden rounded-3xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] shadow-md">
             <img
-              src="/src/assets/images/welcome_hero_1795808495103.jpg"
-              alt="Two colleagues messaging securely on NOVA Chat"
+              src={welcomeHeroImg}
+              alt={t('welcome.heroAlt')}
               className="h-56 w-full object-cover sm:h-64"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
                 <span className="h-2.5 w-2.5 rounded-full bg-[var(--nv-success)]" />
-                <span>{t('welcome.heroCaption')}</span>
+                <span>{isE2ee ? t('welcome.heroCaption') : t('welcome.demoHeroCaption')}</span>
               </div>
             </div>
           </div>
 
           <p className="flex items-center gap-2 text-xs font-medium text-[var(--nv-on-surface-variant)]">
             <ShieldCheck className="h-4 w-4 text-[var(--nv-success)] shrink-0" />
-            <span>{t('welcome.auditLine')}</span>
+            <span>{isE2ee ? t('welcome.auditLine') : t('welcome.demoAuditLine')}</span>
           </p>
         </div>
 
@@ -113,12 +112,16 @@ export function WelcomePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[var(--nv-on-surface)]">{t('welcome.f1Title')}</h2>
+                  <h2 className="text-sm font-bold text-[var(--nv-on-surface)]">
+                    {isE2ee ? t('welcome.f1Title') : t('welcome.demoF1Title')}
+                  </h2>
                   <span className="rounded-md bg-[var(--nv-tertiary-fixed)] px-2 py-0.5 text-[10px] font-bold text-[var(--nv-on-tertiary-fixed)]">
-                    PQXDH
+                    {isE2ee ? t('welcome.f1Badge') : t('welcome.demoF1Badge')}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[var(--nv-on-surface-variant)]">{t('welcome.f1Desc')}</p>
+                <p className="mt-0.5 text-xs text-[var(--nv-on-surface-variant)]">
+                  {isE2ee ? t('welcome.f1Desc') : t('welcome.demoF1Desc')}
+                </p>
               </div>
             </div>
 
@@ -130,7 +133,7 @@ export function WelcomePage() {
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[var(--nv-on-surface)]">{t('welcome.f2Title')}</h2>
                   <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
-                    100% Private
+                    {t('welcome.f2Badge')}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-[var(--nv-on-surface-variant)]">{t('welcome.f2Desc')}</p>
@@ -145,7 +148,7 @@ export function WelcomePage() {
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[var(--nv-on-surface)]">{t('welcome.f3Title')}</h2>
                   <span className="rounded-md bg-[var(--nv-surface-container)] px-2 py-0.5 text-[10px] font-bold text-[var(--nv-primary)]">
-                    24h Ephemeral
+                    {t('welcome.f3Badge')}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-[var(--nv-on-surface-variant)]">{t('welcome.f3Desc')}</p>
@@ -173,16 +176,18 @@ export function WelcomePage() {
               <span>{t('welcome.continueEmail')}</span>
             </Button>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="w-full border border-[var(--nv-outline-variant)]/60"
-                onClick={skipToDemo}
-              >
-                <Sparkles className="h-4 w-4 text-[var(--nv-tertiary)]" />
-                <span>{t('app.skipToDemo')}</span>
-              </Button>
+            <div className={`grid grid-cols-1 gap-2 ${FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sm:grid-cols-2' : ''}`}>
+              {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="w-full border border-[var(--nv-outline-variant)]/60"
+                  onClick={skipToDemo}
+                >
+                  <Sparkles className="h-4 w-4 text-[var(--nv-tertiary)]" />
+                  <span>{t('app.skipToDemo')}</span>
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -209,7 +214,7 @@ export function PhoneRegistrationPage() {
   const navigate = useNavigate();
   const setPendingPhone = useAppStore((s) => s.setPendingPhone);
   const [countryCode, setCountryCode] = useState('+92');
-  const [phone, setPhone] = useState('300 5550199');
+  const [phone, setPhone] = useState(FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? '300 5550199' : '');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -217,7 +222,7 @@ export function PhoneRegistrationPage() {
     e.preventDefault();
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 7) {
-      setError('Enter a valid phone number (at least 7 digits).');
+      setError(t('auth.phoneInvalid'));
       return;
     }
     setError(null);
@@ -226,7 +231,7 @@ export function PhoneRegistrationPage() {
     const res = await novaService.sendPhoneOtp(full);
     setLoading(false);
     if (!res.ok) {
-      setError(res.error || 'Could not send verification code.');
+      setError(res.error || t('auth.phoneSendError'));
       return;
     }
     setPendingPhone(full);
@@ -252,7 +257,7 @@ export function PhoneRegistrationPage() {
             error={error}
           />
           <Button type="submit" disabled={loading} className="w-full">
-            <span>{loading ? 'Sending...' : t('auth.sendOtp')}</span>
+            <span>{loading ? t('auth.sending') : t('auth.sendOtp')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Button>
           <Button
@@ -273,7 +278,7 @@ export function OtpVerificationPage() {
   const navigate = useNavigate();
   const pendingPhone = useAppStore((s) => s.pendingPhone);
   const completeAuth = useAppStore((s) => s.completeAuth);
-  const [code, setCode] = useState('123456');
+  const [code, setCode] = useState(FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? '123456' : '');
   const [timer, setTimer] = useState(30);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -290,7 +295,7 @@ export function OtpVerificationPage() {
     const res = await novaService.verifyPhoneOtp(pendingPhone, code);
     setLoading(false);
     if (!res.ok) {
-      setError(res.error || 'Verification failed');
+      setError(res.error || t('auth.otpFailed'));
       return;
     }
     setError(null);
@@ -308,14 +313,16 @@ export function OtpVerificationPage() {
         <p className="mt-1.5 text-sm text-[var(--nv-on-surface-variant)]">
           {t('auth.otpSubtitle')} <bdi dir="ltr" className="font-mono-code font-bold">{pendingPhone}</bdi>
         </p>
-        <p className="mt-2 rounded-xl bg-[var(--nv-surface-low)] px-3 py-2 text-xs text-[var(--nv-on-surface-variant)]">
-          {t('auth.otpHint')}
-        </p>
+        {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
+          <p className="mt-2 rounded-xl bg-[var(--nv-surface-low)] px-3 py-2 text-xs text-[var(--nv-on-surface-variant)]">
+            {t('auth.otpHint')}
+          </p>
+        )}
 
         <form onSubmit={handleVerify} className="mt-6 space-y-5">
           <OtpInput value={code} onChange={setCode} error={error} />
           <Button type="submit" disabled={loading} className="w-full">
-            <span>{loading ? 'Verifying...' : t('auth.verify')}</span>
+            <span>{loading ? t('auth.verifying') : t('auth.verify')}</span>
           </Button>
           <div className="text-center text-xs text-[var(--nv-on-surface-variant)]">
             {timer > 0 ? (
@@ -327,7 +334,7 @@ export function OtpVerificationPage() {
                 type="button"
                 onClick={() => {
                   setTimer(30);
-                  novaService.sendPhoneOtp(pendingPhone);
+                  void novaService.sendPhoneOtp(pendingPhone);
                 }}
                 className="font-bold text-[var(--nv-primary)] hover:underline cursor-pointer"
               >
@@ -345,17 +352,23 @@ export function EmailEntryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setPendingEmail = useAppStore((s) => s.setPendingEmail);
-  const [email, setEmail] = useState('sara.khan@nova-mail.example');
+  const [email, setEmail] = useState(
+    FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sara.khan@nova-mail.example' : ''
+  );
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Enter a valid email address.');
+      setError(t('auth.emailInvalid'));
       return;
     }
     setError(null);
-    await novaService.sendEmailMagicLink(email.trim());
+    const res = await novaService.sendEmailMagicLink(email.trim());
+    if (!res.ok) {
+      setError(res.error || t('auth.emailInvalid'));
+      return;
+    }
     setPendingEmail(email.trim());
     navigate('/auth/email/verify');
   };
@@ -383,7 +396,7 @@ export function EmailEntryPage() {
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Button>
           <Button variant="ghost" className="w-full" onClick={() => navigate('/auth/phone')}>
-            Use phone number instead
+            {t('auth.usePhoneInstead')}
           </Button>
         </form>
       </div>
@@ -396,9 +409,14 @@ export function EmailMagicLinkVerifyPage() {
   const navigate = useNavigate();
   const pendingEmail = useAppStore((s) => s.pendingEmail);
   const completeAuth = useAppStore((s) => s.completeAuth);
+  const pushToast = useAppStore((s) => s.pushToast);
 
   const handleConfirm = async () => {
-    await novaService.verifyEmailMagicLink(pendingEmail);
+    const res = await novaService.verifyEmailMagicLink(pendingEmail);
+    if (!res.ok) {
+      pushToast(res.error || t('auth.otpFailed'), 'danger');
+      return;
+    }
     completeAuth({ hasProfile: false, newDeviceConfirmed: true });
     navigate('/onboarding/profile');
   };
@@ -418,10 +436,10 @@ export function EmailMagicLinkVerifyPage() {
         </p>
         <div className="mt-6 space-y-2.5">
           <Button className="w-full" onClick={handleConfirm}>
-            {t('auth.confirmMagicLink')}
+            {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? t('auth.confirmMagicLinkDemo') : t('auth.confirmMagicLink')}
           </Button>
           <Button variant="secondary" className="w-full" onClick={() => navigate('/auth/email')}>
-            Change email address
+            {t('auth.changeEmail')}
           </Button>
         </div>
       </div>
@@ -435,10 +453,16 @@ export function ProfileSetupPage() {
   const db = useNovaDb();
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const [displayName, setDisplayName] = useState(db.me.displayName || 'Sara Khan');
-  const [username, setUsername] = useState(db.me.username || 'sara_khan');
+  const [displayName, setDisplayName] = useState(
+    db.me.displayName || (FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'Sara Khan' : '')
+  );
+  const [username, setUsername] = useState(
+    db.me.username || (FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sara_khan' : '')
+  );
   const [about, setAbout] = useState(db.me.about || '');
   const [avatarColor, setAvatarColor] = useState(db.me.avatarColor || '#1E40AF');
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const check = novaService.checkUsernameAvailability(username);
   const colors = ['#1E40AF', '#0F766E', '#4338CA', '#B45309', '#BE123C'];
@@ -462,22 +486,52 @@ export function ProfileSetupPage() {
         <div className="md:col-span-5 flex flex-col items-center justify-between rounded-2xl bg-[var(--nv-surface-low)] p-5 text-center">
           <div>
             <span className="inline-block rounded-md bg-[var(--nv-surface-container)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--nv-primary)]">
-              Step 2 of 3 • Cryptographic Persona
+              {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('auth.stepCryptoLabel') : t('auth.stepLabel')}
             </span>
             <div className="mt-5 flex justify-center">
-              <Avatar name={displayName || 'N'} color={avatarColor} size="xl" />
+              <Avatar name={displayName || 'N'} color={avatarColor} imageUrl={db.me.avatarUrl} size="xl" />
             </div>
             <p className="mt-3 text-sm font-bold text-[var(--nv-on-surface)]">{displayName}</p>
             <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
               @{username}
             </bdi>
 
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) setCropFile(file);
+              }}
+            />
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Button size="sm" variant="secondary" onClick={() => photoInputRef.current?.click()}>
+                <Camera className="h-4 w-4" />
+                <span>{t('settings.changePhoto')}</span>
+              </Button>
+              {db.me.avatarUrl && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    novaService.removeMyAvatar();
+                    pushToast(t('chats.photoRemovedToast'), 'info');
+                  }}
+                >
+                  {t('chats.removePhoto')}
+                </Button>
+              )}
+            </div>
+
             <div className="mt-4 flex justify-center gap-2">
               {colors.map((c) => (
                 <button
                   key={c}
                   type="button"
-                  aria-label={`Select avatar color ${c}`}
+                  aria-label={c}
                   onClick={() => setAvatarColor(c)}
                   className={`h-8 w-8 rounded-full border-2 cursor-pointer ${
                     avatarColor === c ? 'border-[var(--nv-on-surface)] scale-110' : 'border-transparent'
@@ -491,17 +545,17 @@ export function ProfileSetupPage() {
           <div className="mt-6 w-full rounded-xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-3 text-start">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nv-on-surface-variant)]">
-                Public Key Fingerprint
+                {t('auth.publicFingerprint')}
               </span>
               <button
                 type="button"
                 onClick={() => {
                   navigator.clipboard?.writeText(db.me.publicKeyFingerprint);
-                  pushToast('Public key fingerprint copied', 'success');
+                  pushToast(t('auth.fingerprintCopied'), 'success');
                 }}
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--nv-primary)] cursor-pointer"
               >
-                <Copy className="h-3 w-3" /> Copy
+                <Copy className="h-3 w-3" /> {t('app.copy')}
               </button>
             </div>
             <bdi dir="ltr" className="mt-1 block font-mono-code text-xs font-semibold text-[var(--nv-on-surface)]">
@@ -529,7 +583,7 @@ export function ProfileSetupPage() {
             onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())}
             error={
               !check.valid
-                ? 'Use 3–30 lowercase letters, numbers, or underscores.'
+                ? t('auth.usernameHint')
                 : !check.available
                 ? t('auth.usernameTaken')
                 : null
@@ -556,6 +610,19 @@ export function ProfileSetupPage() {
           </Button>
         </form>
       </div>
+      <AvatarCropModal
+        file={cropFile}
+        onCancel={() => setCropFile(null)}
+        onSave={async (croppedFile) => {
+          const res = await novaService.uploadEncryptedAvatar(croppedFile, 'me');
+          setCropFile(null);
+          if (res.ok) {
+            pushToast(t('settings.photoUpdatedToast'), 'success');
+          } else {
+            pushToast(t('chats.fileTooLargeAvatar'), 'danger');
+          }
+        }}
+      />
     </AuthShell>
   );
 }
@@ -569,7 +636,7 @@ export function PermissionsOnboardingPage() {
   const handleAllow = () => {
     novaService.enableContactSync();
     completeProfileSetup();
-    pushToast('Optional contact sync enabled (hashed locally)', 'success');
+    pushToast(t('auth.contactSyncEnabledToast'), 'success');
     navigate('/chats');
   };
 
@@ -641,18 +708,18 @@ export function NewDeviceConfirmationPage() {
         </div>
 
         <div className="rounded-2xl bg-[var(--nv-surface-low)] p-4 space-y-2 text-xs">
-          <div className="flex justify-between">
-            <span className="text-[var(--nv-on-surface-variant)]">Session Platform</span>
-            <span className="font-bold">Web Browser Enclave</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-[var(--nv-on-surface-variant)]">{t('auth.sessionPlatform')}</span>
+            <span className="font-bold">{t('auth.webBrowserEnclave')}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[var(--nv-on-surface-variant)]">Device Fingerprint</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-[var(--nv-on-surface-variant)]">{t('auth.deviceFingerprint')}</span>
             <bdi dir="ltr" className="font-mono-code font-bold">89f4:ac10:55b9:0091</bdi>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[var(--nv-on-surface-variant)]">Prior Encrypted History</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-[var(--nv-on-surface-variant)]">{t('auth.priorHistory')}</span>
             <span className="font-semibold text-amber-600 dark:text-amber-300">
-              Requires backup seed or active device sync
+              {t('auth.requiresBackupSync')}
             </span>
           </div>
         </div>

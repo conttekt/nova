@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BarChart3, Search, Table as TableIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { AdminRole } from '@/src/types/nova';
 
 export function MetricCard({
@@ -118,7 +119,7 @@ export function FilterBar({
 export interface DataColumn<T> {
   key: string;
   header: string;
-  align?: 'left' | 'right';
+  align?: 'start' | 'end';
   render: (row: T) => React.ReactNode;
 }
 
@@ -133,10 +134,11 @@ export function DataTable<T>({
   rowKey: (row: T) => string;
   onRowClick?: (row: T) => void;
 }) {
+  const { t } = useTranslation();
   if (rows.length === 0) {
     return (
       <div className="rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-8 text-center text-sm text-[var(--nv-on-surface-variant)]">
-        No matching records found.
+        {t('admin.noRecords')}
       </div>
     );
   }
@@ -151,7 +153,7 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 ${col.align === 'right' ? 'text-end' : 'text-start'}`}
+                  className={`px-4 py-3 ${col.align === 'end' ? 'text-end' : 'text-start'}`}
                 >
                   {col.header}
                 </th>
@@ -172,7 +174,7 @@ export function DataTable<T>({
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3 ${col.align === 'right' ? 'text-end tabular-nums' : 'text-start'}`}
+                    className={`px-4 py-3 ${col.align === 'end' ? 'text-end tabular-nums' : 'text-start'}`}
                   >
                     {col.render(row)}
                   </td>
@@ -216,6 +218,7 @@ export function ChartWithTableToggle({
   title: string;
   series: Array<{ label: string; value: number; unit?: string }>;
 }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<'chart' | 'table'>('chart');
   const maxVal = Math.max(1, ...series.map((s) => s.value));
 
@@ -231,12 +234,12 @@ export function ChartWithTableToggle({
           {mode === 'chart' ? (
             <>
               <TableIcon className="h-3.5 w-3.5" />
-              <span>View Data Table</span>
+              <span>{t('admin.viewDataTable')}</span>
             </>
           ) : (
             <>
               <BarChart3 className="h-3.5 w-3.5" />
-              <span>View Chart</span>
+              <span>{t('admin.viewChart')}</span>
             </>
           )}
         </button>
@@ -270,8 +273,8 @@ export function ChartWithTableToggle({
           <table className="w-full text-start text-xs">
             <thead>
               <tr className="border-b border-[var(--nv-outline-variant)] text-[var(--nv-on-surface-variant)]">
-                <th className="py-2 text-start">Period</th>
-                <th className="py-2 text-end">Value</th>
+                <th className="py-2 text-start">{t('admin.period')}</th>
+                <th className="py-2 text-end">{t('admin.value')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--nv-outline-variant)]/40">

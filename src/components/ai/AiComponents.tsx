@@ -37,7 +37,7 @@ export function AiConfirmCard({
       <p className="mt-1.5 text-sm font-bold text-[var(--nv-on-surface)]">{proposal.title}</p>
       <p className="mt-1 text-xs text-[var(--nv-on-surface-variant)]">{proposal.summary}</p>
       <div className="mt-2 rounded-xl bg-[var(--nv-surface-lowest)] px-3 py-2 text-xs text-[var(--nv-on-surface)]">
-        <span className="font-semibold">Target:</span> {proposal.targetLabel}
+        <span className="font-semibold">{t('ai.targetLabel')}</span> {proposal.targetLabel}
         {typeof proposal.payload.text === 'string' && (
           <p className="mt-1 italic text-[var(--nv-on-surface-variant)]">
             "{proposal.payload.text}"
@@ -58,7 +58,7 @@ export function AiConfirmCard({
         </div>
       ) : (
         <p className="mt-3 text-xs font-bold uppercase text-[var(--nv-on-surface-variant)]">
-          Status: {proposal.status}
+          {t('ai.statusLabel')} {proposal.status}
         </p>
       )}
     </div>

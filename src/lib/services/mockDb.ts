@@ -1,3 +1,7 @@
+import {
+  statusCitySunsetImg,
+  statusWorkspaceStudioImg,
+} from '@/src/assets/images';
 import type {
   AdminUserRecord,
   AiChatMessage,
@@ -430,7 +434,7 @@ export function createInitialDatabase(): NovaDatabase {
       senderName: 'David Kim',
       kind: 'image',
       text: 'Node cluster #04 telemetry snapshot from the evening build.',
-      mediaUrl: '/src/assets/images/status_workspace_studio_1795808496335.jpg',
+      mediaUrl: statusWorkspaceStudioImg,
       mediaName: 'cluster-04-build.jpg',
       mediaSize: '640 KB',
       deliveryState: 'read',
@@ -514,7 +518,7 @@ export function createInitialDatabase(): NovaDatabase {
       userRoleBadge: 'Design Lead',
       kind: 'photo',
       caption: 'Golden hour terrace view after wrapping up the v3.4 design sprint ✨',
-      mediaUrl: '/src/assets/images/status_city_sunset_1795808495506.jpg',
+      mediaUrl: statusCitySunsetImg,
       audience: 'contacts',
       createdAt: minsAgo(24),
       expiresAt: hoursFromNow(23.5),
@@ -531,7 +535,7 @@ export function createInitialDatabase(): NovaDatabase {
       userAvatarColor: '#4338CA',
       kind: 'photo',
       caption: 'Deployed node cluster #04 🚀',
-      mediaUrl: '/src/assets/images/status_workspace_studio_1795808496335.jpg',
+      mediaUrl: statusWorkspaceStudioImg,
       audience: 'contacts',
       createdAt: minsAgo(52),
       expiresAt: hoursFromNow(23),

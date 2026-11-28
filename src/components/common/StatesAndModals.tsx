@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from './CoreUI';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useTranslation } from 'react-i18next';
 
@@ -23,8 +24,9 @@ export function Skeleton({ className = '' }: { className?: string }) {
 }
 
 export function ChatListSkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className="space-y-2 p-4" aria-label="Loading conversations">
+    <div className="space-y-2 p-4" aria-label={t('states.loadingChats')}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex items-center gap-3 rounded-2xl p-2">
           <Skeleton className="h-12 w-12 rounded-full shrink-0" />
@@ -90,7 +92,7 @@ export function OfflineBanner() {
         onClick={() => setOffline(false)}
         className="min-h-[36px] rounded-lg bg-amber-500 px-3 text-xs font-semibold text-slate-950 cursor-pointer"
       >
-        Reconnect
+        {t('states.reconnect')}
       </button>
     </div>
   );
@@ -115,7 +117,7 @@ export function ErrorState({
         {title ?? t('states.errorTitle')}
       </h2>
       <p className="mt-1 max-w-md text-sm text-[var(--nv-on-surface-variant)]">
-        {description ?? 'Could not sync encrypted state right now. Your local queue is safe.'}
+        {description ?? t('states.errorDesc')}
       </p>
       {onRetry && (
         <Button className="mt-4" onClick={onRetry}>
@@ -136,11 +138,12 @@ export function PermissionDeniedState({
   onBack?: () => void;
   onRetry?: () => void;
 }) {
-  const instructions: Record<string, string> = {
-    contacts: 'Contact sync is strictly optional. You can still discover people by @username or phone number without granting contacts permission.',
-    camera: 'To take photos or place NOVA video calls, allow Camera access in your browser site settings (lock icon near the address bar).',
-    microphone: 'To record voice messages or place NOVA voice calls, allow Microphone access in browser site settings.',
-    notifications: 'Enable browser notifications in site settings to receive call rings and new message alerts.',
+  const { t } = useTranslation();
+  const instructions: Record<'contacts' | 'camera' | 'microphone' | 'notifications', string> = {
+    contacts: t('states.permContacts'),
+    camera: t('states.permCamera'),
+    microphone: t('states.permMicrophone'),
+    notifications: t('states.permNotifications'),
   };
 
   return (
@@ -149,18 +152,18 @@ export function PermissionDeniedState({
         <ShieldAlert className="h-7 w-7" />
       </div>
       <h2 className="text-lg font-bold capitalize text-[var(--nv-on-surface)]">
-        {kind} Permission Denied
+        {t('states.permissionDeniedTitle', { kind })}
       </h2>
       <p className="mt-2 text-sm text-[var(--nv-on-surface-variant)]">{instructions[kind]}</p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
         {onRetry && (
           <Button onClick={onRetry} variant="primary">
-            Check Permission Again
+            {t('states.checkPermissionAgain')}
           </Button>
         )}
         {onBack && (
           <Button onClick={onBack} variant="secondary">
-            Continue Without Permission
+            {t('states.continueWithoutPerm')}
           </Button>
         )}
       </div>
@@ -172,8 +175,8 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   requireReason = false,
   requireMfa = false,
@@ -191,6 +194,7 @@ export function ConfirmDialog({
   onConfirm: (payload: { reason: string; mfaCode: string }) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const [reason, setReason] = React.useState('');
   const [mfaCode, setMfaCode] = React.useState('');
   const [err, setErr] = React.useState<string | null>(null);
@@ -199,12 +203,16 @@ export function ConfirmDialog({
 
   const submit = () => {
     if (requireReason && reason.trim().length < 4) {
-      setErr('Please enter an audit reason (at least 4 characters).');
+      setErr(t('states.auditReasonMinError'));
       return;
     }
-    if (requireMfa && mfaCode.trim() !== '123456') {
-      setErr('Enter your 6-digit MFA code (demo: 123456).');
-      return;
+    if (requireMfa) {
+      const code = mfaCode.trim();
+      const mfaValid = FEATURE_FLAGS.DEMO_MODE ? code === '123456' : /^\d{6}$/.test(code);
+      if (!mfaValid) {
+        setErr(t('states.mfaInvalidError'));
+        return;
+      }
     }
     setErr(null);
     onConfirm({ reason: reason.trim(), mfaCode: mfaCode.trim() });
@@ -228,12 +236,12 @@ export function ConfirmDialog({
         {requireReason && (
           <div className="mt-4">
             <label className="block text-xs font-semibold text-[var(--nv-on-surface-variant)]">
-              Audit Log Reason (Required)
+              {t('states.auditReasonRequired')}
               <textarea
                 rows={2}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Document policy basis or ticket ID..."
+                placeholder={t('states.auditReasonPlaceholder')}
                 className="mt-1.5 w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] p-3 text-sm text-[var(--nv-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--nv-primary)]"
               />
             </label>
@@ -243,13 +251,15 @@ export function ConfirmDialog({
         {requireMfa && (
           <div className="mt-3">
             <label className="block text-xs font-semibold text-[var(--nv-on-surface-variant)]">
-              MFA Verification Code (Demo: 123456)
+              {FEATURE_FLAGS.DEMO_MODE ? t('states.mfaCodeDemoLabel') : t('states.mfaCodeLabel')}
               <input
                 type="text"
                 dir="ltr"
+                inputMode="numeric"
+                maxLength={6}
                 value={mfaCode}
                 onChange={(e) => setMfaCode(e.target.value)}
-                placeholder="123456"
+                placeholder="000000"
                 className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 font-mono-code text-sm text-[var(--nv-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--nv-primary)]"
               />
             </label>
@@ -260,10 +270,10 @@ export function ConfirmDialog({
 
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onCancel}>
-            {cancelLabel}
+            {cancelLabel ?? t('app.cancel')}
           </Button>
           <Button variant={destructive ? 'destructive' : 'primary'} onClick={submit}>
-            {confirmLabel}
+            {confirmLabel ?? t('app.confirm')}
           </Button>
         </div>
       </div>
@@ -275,9 +285,9 @@ export function PermissionDialog({
   open,
   title,
   description,
-  optionalLabel = 'Optional',
+  optionalLabel,
   allowLabel,
-  denyLabel = 'Not now',
+  denyLabel,
   onAllow,
   onDeny,
 }: {
@@ -290,6 +300,7 @@ export function PermissionDialog({
   onAllow: () => void;
   onDeny: () => void;
 }) {
+  const { t } = useTranslation();
   if (!open) return null;
   return (
     <div
@@ -301,7 +312,7 @@ export function PermissionDialog({
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[var(--nv-on-surface)]">{title}</h2>
           <span className="rounded-md bg-[var(--nv-surface-container)] px-2 py-0.5 text-[11px] font-bold uppercase text-[var(--nv-primary)]">
-            {optionalLabel}
+            {optionalLabel ?? t('auth.optionalBadge')}
           </span>
         </div>
         <p className="mt-2 text-sm text-[var(--nv-on-surface-variant)]">{description}</p>
@@ -310,7 +321,7 @@ export function PermissionDialog({
             {allowLabel}
           </Button>
           <Button onClick={onDeny} variant="secondary" className="w-full">
-            {denyLabel}
+            {denyLabel ?? t('auth.notNow')}
           </Button>
         </div>
       </div>
@@ -319,6 +330,7 @@ export function PermissionDialog({
 }
 
 export function ToastViewport() {
+  const { t } = useTranslation();
   const toasts = useAppStore((s) => s.toasts);
   const dismiss = useAppStore((s) => s.dismissToast);
   if (toasts.length === 0) return null;
@@ -340,7 +352,7 @@ export function ToastViewport() {
           <span className="flex-1">{toast.message}</span>
           <button
             type="button"
-            aria-label="Dismiss notification"
+            aria-label={t('app.dismissNotification')}
             onClick={() => dismiss(toast.id)}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--nv-outline)] hover:text-[var(--nv-on-surface)] cursor-pointer"
           >

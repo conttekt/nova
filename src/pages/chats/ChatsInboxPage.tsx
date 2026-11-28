@@ -3,10 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Archive,
   Lock,
+  MailOpen,
   MessageSquarePlus,
   Search,
   Sparkles,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/src/layouts/DesktopShell';
@@ -24,12 +27,14 @@ import { ChatListSkeleton, EmptyState, OfflineBanner } from '@/src/components/co
 import { ChatListItem } from '@/src/components/chat/ChatComponents';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
+import { useAppStore } from '@/src/store/useAppStore';
 import { ConversationViewContent } from './ConversationPage';
 
 export function ChatsInboxPage() {
   const { t } = useTranslation();
   const db = useNovaDb();
   const navigate = useNavigate();
+  const pushToast = useAppStore((s) => s.pushToast);
   const { id: activeRouteId } = useParams<{ id?: string }>();
 
   const [search, setSearch] = useState('');
@@ -55,7 +60,7 @@ export function ChatsInboxPage() {
       <div className="flex h-[calc(100dvh-4rem)] md:h-[calc(100vh-3.65rem)] overflow-hidden">
         {/* Inbox List Column */}
         <section
-          aria-label="Chats inbox"
+          aria-label={t('chats.inboxAria')}
           className={`flex w-full flex-col border-e border-[var(--nv-outline-variant)]/50 bg-[var(--nv-surface-lowest)] md:w-88 lg:w-96 ${
             activeRouteId ? 'hidden md:flex' : 'flex'
           }`}
@@ -77,6 +82,12 @@ export function ChatsInboxPage() {
                 <LanguageSwitcher compact />
                 <ThemeToggle compact />
               </div>
+              <IconButton
+                label={t('chats.createGroup')}
+                onClick={() => navigate('/groups/new')}
+              >
+                <Users className="h-5 w-5 text-[var(--nv-primary)]" />
+              </IconButton>
               <IconButton
                 label={t('chats.newChat')}
                 onClick={() => navigate('/chats/new')}
@@ -122,14 +133,52 @@ export function ChatsInboxPage() {
                   const peer = conv.peerUserId
                     ? db.profiles.find((p) => p.id === conv.peerUserId)
                     : undefined;
+                  const avatarUrl =
+                    conv.type === 'group'
+                      ? conv.avatarUrl
+                      : novaService.resolveVisibleAvatarUrl(peer);
+                  const isMuted = Boolean(
+                    conv.mutedUntil && new Date(conv.mutedUntil).getTime() > Date.now()
+                  );
                   return (
-                    <ChatListItem
-                      key={conv.id}
-                      conversation={conv}
-                      active={selectedDesktopConv === conv.id && Boolean(activeRouteId)}
-                      online={peer?.online}
-                      onClick={() => openChat(conv.id, conv.type)}
-                    />
+                    <div key={conv.id} className="group flex items-center gap-1">
+                      <div className="min-w-0 flex-1">
+                        <ChatListItem
+                          conversation={conv}
+                          avatarUrl={avatarUrl}
+                          active={selectedDesktopConv === conv.id && Boolean(activeRouteId)}
+                          online={peer?.online}
+                          onClick={() => openChat(conv.id, conv.type)}
+                        />
+                      </div>
+                      <div className="hidden group-hover:flex shrink-0 flex-col gap-0.5 pe-1">
+                        <button
+                          type="button"
+                          aria-label={isMuted ? t('status.unmute') : t('chats.muteChat')}
+                          onClick={() => {
+                            novaService.muteConversation(conv.id, isMuted ? null : 8);
+                            pushToast(
+                              isMuted ? t('chats.unmutedToast') : t('chats.muted8hToast'),
+                              'info'
+                            );
+                          }}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nv-on-surface-variant)] hover:bg-[var(--nv-surface-container)] cursor-pointer"
+                        >
+                          {isMuted ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={t('chats.markUnread')}
+                          onClick={() => {
+                            novaService.markConversationUnread(conv.id);
+                            pushToast(t('chats.markedUnreadToast'), 'info');
+                          }}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--nv-on-surface-variant)] hover:bg-[var(--nv-surface-container)] cursor-pointer"
+                        >
+                          <MailOpen className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -140,7 +189,7 @@ export function ChatsInboxPage() {
           <div className="border-t border-[var(--nv-outline-variant)]/40 px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
             <button
               type="button"
-              onClick={() => navigate('/chats/new')}
+              onClick={() => navigate('/groups/new')}
               className="inline-flex items-center gap-1.5 font-semibold text-[var(--nv-primary)] hover:underline cursor-pointer"
             >
               <Users className="h-3.5 w-3.5" />
@@ -154,7 +203,7 @@ export function ChatsInboxPage() {
               }}
               className="text-[11px] text-[var(--nv-on-surface-variant)] hover:underline cursor-pointer"
             >
-              Preview Skeleton
+              {t('chats.previewSkeleton')}
             </button>
           </div>
         </section>
@@ -168,9 +217,9 @@ export function ChatsInboxPage() {
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--nv-surface-container)] text-[var(--nv-primary)]">
                 <Lock className="h-8 w-8" />
               </div>
-              <h2 className="text-xl font-bold text-[var(--nv-on-surface)]">NOVA Chat Desktop</h2>
+              <h2 className="text-xl font-bold text-[var(--nv-on-surface)]">{t('chats.desktopTitle')}</h2>
               <p className="mt-2 max-w-md text-sm text-[var(--nv-on-surface-variant)]">
-                Select a conversation on the left or start a new private chat.
+                {t('chats.desktopSubtitle')}
               </p>
               <div className="mt-5 flex gap-2">
                 <Button onClick={() => navigate('/chats/new')}>
