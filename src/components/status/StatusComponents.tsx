@@ -1,16 +1,14 @@
 import React from 'react';
 import { Avatar } from '@/src/components/common/CoreUI';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { Eye, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { StatusItem } from '@/src/types/nova';
 
 function isVideoMediaUrl(mediaUrl?: string, kind?: string): boolean {
-  if (!mediaUrl || kind !== 'video') return false;
-  if (mediaUrl.startsWith('data:video/') || mediaUrl.startsWith('blob:')) {
-    return !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(mediaUrl);
-  }
-  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+  if (!mediaUrl) return false;
+  return kind === 'video' && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(mediaUrl);
 }
 
 export function StatusRing({
@@ -54,7 +52,8 @@ export function StatusCard({
   avatarUrl?: string;
   onClick: () => void;
 }) {
-  const showVideo = isVideoMediaUrl(status.mediaUrl, status.kind);
+  const resolvedMediaUrl = useResolvedMediaUrl(undefined, status.mediaUrl);
+  const showVideo = isVideoMediaUrl(resolvedMediaUrl, status.kind);
   return (
     <button
       type="button"
@@ -62,10 +61,10 @@ export function StatusCard({
       className="relative flex h-44 w-32 shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[var(--nv-outline-variant)]/60 p-2.5 text-start shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
       style={{ backgroundColor: status.bgColor || '#131B2E' }}
     >
-      {status.mediaUrl && (
+      {resolvedMediaUrl && (
         showVideo ? (
           <video
-            src={status.mediaUrl}
+            src={resolvedMediaUrl}
             muted
             playsInline
             preload="metadata"
@@ -73,7 +72,7 @@ export function StatusCard({
           />
         ) : (
           <img
-            src={status.mediaUrl}
+            src={resolvedMediaUrl}
             alt={status.caption || status.userName}
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -159,16 +158,17 @@ export function StoryViewer({
   const { t } = useTranslation();
   const [replyText, setReplyText] = React.useState('');
   const current = stories[currentIndex];
+  const resolvedMediaUrl = useResolvedMediaUrl(undefined, current?.mediaUrl);
   if (!current) return null;
-  const showVideo = isVideoMediaUrl(current.mediaUrl, current.kind);
+  const showVideo = isVideoMediaUrl(resolvedMediaUrl, current.kind);
   const currentAvatarUrl = resolveAvatarUrl?.(current.userId);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-between bg-slate-950 text-white">
-      {current.mediaUrl && (
+      {resolvedMediaUrl && (
         showVideo ? (
           <video
-            src={current.mediaUrl}
+            src={resolvedMediaUrl}
             controls
             autoPlay
             muted
@@ -177,13 +177,13 @@ export function StoryViewer({
           />
         ) : (
           <img
-            src={current.mediaUrl}
+            src={resolvedMediaUrl}
             alt={current.caption || current.userName}
             className="absolute inset-0 h-full w-full object-cover opacity-85"
           />
         )
       )}
-      {!current.mediaUrl && (
+      {!resolvedMediaUrl && (
         <div
           className="absolute inset-0"
           style={{ backgroundColor: current.bgColor || '#1E40AF' }}

@@ -9,8 +9,10 @@ import {
   Flag,
   Image as ImageIcon,
   MapPin,
+  Mic,
   Pause,
   Play,
+  RotateCcw,
   RotateCw,
   Send,
   ShieldCheck,
@@ -23,11 +25,15 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, Button, IconButton } from '@/src/components/common/CoreUI';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
+import { FEATURE_FLAGS } from '@/src/lib/flags';
 import {
+  createSilentWavBytes,
   formatBytes,
   generateVideoPoster,
+  sanitizeFileName,
   transformImageDataUrl,
-  validateMediaFile,
+  validateMediaFileWithBytes,
   type MediaCategory,
 } from '@/src/lib/media/mediaUtils';
 import type { Message, Profile } from '@/src/types/nova';
@@ -205,7 +211,7 @@ export function MediaPreviewModal({
               {t('chats.mediaPreviewTitle')}
             </h3>
             <p className="text-xs text-[var(--nv-on-surface-variant)]">
-              {file.name} • <bdi dir="ltr">{formatBytes(editedBlob?.size ?? file.size)}</bdi>
+              {sanitizeFileName(file.name)} • <bdi dir="ltr">{formatBytes(editedBlob?.size ?? file.size)}</bdi>
             </p>
           </div>
           <IconButton label={t('app.close')} onClick={onCancel}>
@@ -272,6 +278,12 @@ export function MediaPreviewModal({
           className="min-h-[48px] w-full rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3.5 text-sm text-[var(--nv-on-surface)] focus:border-[var(--nv-primary)] focus:outline-none"
         />
 
+        <p className="rounded-xl bg-[var(--nv-surface-low)] px-3 py-2 text-[11px] text-[var(--nv-on-surface-variant)]">
+          {FEATURE_FLAGS.ENABLE_REAL_E2EE
+            ? t('chats.mediaE2eeNote')
+            : t('chats.mediaDemoEncryptionNote')}
+        </p>
+
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel}>
             {t('app.cancel')}
@@ -304,37 +316,40 @@ export function AvatarCropModal({
 
   useEffect(() => {
     if (!file) return;
-    const val = validateMediaFile(file, 'avatar');
-    if (!val.ok) {
-      setError(
-        val.errorCode === 'file_too_large'
-          ? t('chats.fileTooLargeAvatar')
-          : t('chats.unsupportedFileType')
-      );
-      setPreviewUrl('');
-      return;
-    }
-    setError(null);
     let active = true;
-    const objUrl = URL.createObjectURL(file);
-    void transformImageDataUrl(objUrl, {
-      rotateDeg,
-      squareCrop: true,
-      maxDim: 512,
-      mimeType: 'image/jpeg',
-    })
-      .then((res) => {
-        if (!active) return;
-        setPreviewUrl(res.dataUrl);
-        setCroppedBlob(res.blob);
+    let createdObjUrl: string | null = null;
+    void validateMediaFileWithBytes(file, 'avatar').then((val) => {
+      if (!active) return;
+      if (!val.ok) {
+        setError(
+          val.errorCode === 'file_too_large'
+            ? t('chats.fileTooLargeAvatar')
+            : t('chats.unsupportedFileType')
+        );
+        setPreviewUrl('');
+        return;
+      }
+      setError(null);
+      createdObjUrl = URL.createObjectURL(file);
+      void transformImageDataUrl(createdObjUrl, {
+        rotateDeg,
+        squareCrop: true,
+        maxDim: 512,
+        mimeType: 'image/jpeg',
       })
-      .catch(() => {
-        if (!active) return;
-        setPreviewUrl(objUrl);
-      });
+        .then((res) => {
+          if (!active) return;
+          setPreviewUrl(res.dataUrl);
+          setCroppedBlob(res.blob);
+        })
+        .catch(() => {
+          if (!active || !createdObjUrl) return;
+          setPreviewUrl(createdObjUrl);
+        });
+    });
     return () => {
       active = false;
-      URL.revokeObjectURL(objUrl);
+      if (createdObjUrl) URL.revokeObjectURL(createdObjUrl);
     };
   }, [file, rotateDeg, t]);
 
@@ -423,9 +438,10 @@ export function MediaLightboxModal({
 }) {
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
+  const current = activeIndex !== null ? items[activeIndex] : undefined;
+  const resolvedMediaUrl = useResolvedMediaUrl(current?.mediaId, current?.mediaUrl);
 
-  if (activeIndex === null || !items[activeIndex]) return null;
-  const current = items[activeIndex];
+  if (activeIndex === null || !current) return null;
 
   return (
     <div
@@ -481,7 +497,7 @@ export function MediaLightboxModal({
 
         {current.kind === 'video' ? (
           <video
-            src={current.mediaUrl}
+            src={resolvedMediaUrl}
             poster={current.thumbnailUrl}
             controls
             autoPlay
@@ -489,7 +505,7 @@ export function MediaLightboxModal({
           />
         ) : (
           <img
-            src={current.mediaUrl}
+            src={resolvedMediaUrl}
             alt={current.mediaName || current.text}
             onClick={() => setZoomed((z) => !z)}
             className={`max-h-[75vh] rounded-2xl object-contain transition-transform cursor-zoom-in ${
@@ -529,47 +545,80 @@ export function VoiceRecorderBar({
   const { t } = useTranslation();
   const [seconds, setSeconds] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [micMode, setMicMode] = useState<'live' | 'fallback'>('live');
+  const [micState, setMicState] = useState<'recording' | 'denied' | 'missing' | 'unsupported'>(
+    'recording'
+  );
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const chosenMimeRef = useRef<string>('audio/webm');
   const chunksRef = useRef<BlobPart[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const mountedRef = useRef(true);
+
+  const stopTracks = () => {
+    try {
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop();
+      }
+    } catch {
+      // ignore cleanup error
+    }
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+  };
+
+  const startRec = async () => {
+    stopTracks();
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        if (mountedRef.current) setMicState('unsupported');
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      streamRef.current = stream;
+      const candidateMime = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+        'audio/mp4',
+      ].find((m) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(m));
+      chosenMimeRef.current = candidateMime || 'audio/webm';
+      const rec = candidateMime
+        ? new MediaRecorder(stream, { mimeType: candidateMime })
+        : new MediaRecorder(stream);
+      chunksRef.current = [];
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+      rec.start(250);
+      recorderRef.current = rec;
+      if (mountedRef.current) {
+        setMicState('recording');
+        setPaused(false);
+      }
+    } catch (err) {
+      if (!mountedRef.current) return;
+      const errName = err instanceof DOMException ? err.name : '';
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setMicState('denied');
+      } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+        setMicState('missing');
+      } else {
+        setMicState('unsupported');
+      }
+    }
+  };
 
   useEffect(() => {
-    let mounted = true;
-    const startRec = async () => {
-      try {
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          if (mounted) setMicMode('fallback');
-          return;
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (!mounted) {
-          stream.getTracks().forEach((tr) => tr.stop());
-          return;
-        }
-        streamRef.current = stream;
-        const rec = new MediaRecorder(stream);
-        chunksRef.current = [];
-        rec.ondataavailable = (ev) => {
-          if (ev.data.size > 0) chunksRef.current.push(ev.data);
-        };
-        rec.start(250);
-        recorderRef.current = rec;
-      } catch {
-        if (mounted) setMicMode('fallback');
-      }
-    };
+    mountedRef.current = true;
     void startRec();
     return () => {
-      mounted = false;
-      try {
-        if (recorderRef.current && recorderRef.current.state !== 'inactive') {
-          recorderRef.current.stop();
-        }
-      } catch {
-        // ignore cleanup error
-      }
-      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      mountedRef.current = false;
+      stopTracks();
     };
   }, []);
 
@@ -600,50 +649,83 @@ export function VoiceRecorderBar({
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     const blob =
       chunksRef.current.length > 0
-        ? new Blob(chunksRef.current, { type: rec?.mimeType || 'audio/webm' })
-        : new Blob([new Uint8Array(Math.max(128, dur * 64))], { type: 'audio/webm' });
+        ? new Blob(chunksRef.current, { type: rec?.mimeType || chosenMimeRef.current || 'audio/webm' })
+        : new Blob([new Uint8Array(createSilentWavBytes(dur))], { type: 'audio/wav' });
     onSend(blob, dur);
   };
 
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--nv-primary)]/40 bg-[var(--nv-surface-container)] px-3 py-2">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span
-          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-            paused ? 'bg-amber-500' : 'bg-[var(--nv-danger)] animate-pulse'
-          }`}
-        />
-        <bdi dir="ltr" className="font-mono-code text-sm font-bold text-[var(--nv-on-surface)] tabular-nums">
-          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
-        </bdi>
-        <div className="hidden sm:flex items-center gap-0.5">
-          {[6, 12, 8, 14, 10, 16, 7, 13, 9, 11].map((h, idx) => (
-            <span
-              key={idx}
-              className={`w-1 rounded-full ${paused ? 'bg-[var(--nv-outline)]' : 'bg-[var(--nv-primary)]'}`}
-              style={{ height: `${paused ? 4 : h}px` }}
-            />
-          ))}
-        </div>
-        <span className="truncate text-[11px] text-[var(--nv-on-surface-variant)]">
-          {micMode === 'fallback' ? t('chats.voiceDemoMicNote') : t('chats.recordingVoice')}
-        </span>
-      </div>
+  const statusText =
+    micState === 'denied'
+      ? t('chats.voiceMicDenied')
+      : micState === 'missing'
+      ? t('chats.voiceMicMissing')
+      : micState === 'unsupported'
+      ? t('chats.voiceMicUnsupported')
+      : t('chats.recordingVoice');
 
-      <div className="flex items-center gap-1">
-        <IconButton label={t('app.cancel')} onClick={onCancel}>
-          <Trash2 className="h-4 w-4 text-[var(--nv-danger)]" />
-        </IconButton>
-        <IconButton
-          label={paused ? t('chats.resumeVoice') : t('chats.pauseVoice')}
-          onClick={togglePause}
-        >
-          {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-        </IconButton>
-        <Button size="sm" onClick={handleFinishAndSend}>
-          <Send className="h-4 w-4 rtl:rotate-180" />
-          <span>{t('chats.send')}</span>
-        </Button>
+  return (
+    <div className="space-y-1.5 rounded-2xl border border-[var(--nv-primary)]/40 bg-[var(--nv-surface-container)] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+              micState !== 'recording'
+                ? 'bg-amber-500'
+                : paused
+                ? 'bg-amber-500'
+                : 'bg-[var(--nv-danger)] animate-pulse'
+            }`}
+          />
+          <bdi dir="ltr" className="font-mono-code text-sm font-bold text-[var(--nv-on-surface)] tabular-nums">
+            {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+          </bdi>
+          <div className="hidden sm:flex items-center gap-0.5">
+            {[6, 12, 8, 14, 10, 16, 7, 13, 9, 11].map((h, idx) => (
+              <span
+                key={idx}
+                className={`w-1 rounded-full ${
+                  paused || micState !== 'recording'
+                    ? 'bg-[var(--nv-outline)]'
+                    : 'bg-[var(--nv-primary)]'
+                }`}
+                style={{ height: `${paused ? 4 : h}px` }}
+              />
+            ))}
+          </div>
+          <span className="truncate text-[11px] font-medium text-[var(--nv-on-surface-variant)]">
+            {statusText}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <IconButton label={t('app.cancel')} onClick={onCancel}>
+            <Trash2 className="h-4 w-4 text-[var(--nv-danger)]" />
+          </IconButton>
+          {(micState === 'denied' || micState === 'missing') && (
+            <Button size="sm" variant="secondary" onClick={() => void startRec()}>
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>{t('chats.retryMic')}</span>
+            </Button>
+          )}
+          {micState === 'recording' && (
+            <IconButton
+              label={paused ? t('chats.resumeVoice') : t('chats.pauseVoice')}
+              onClick={togglePause}
+            >
+              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </IconButton>
+          )}
+          <Button size="sm" onClick={handleFinishAndSend}>
+            {micState === 'recording' ? (
+              <Send className="h-4 w-4 rtl:rotate-180" />
+            ) : (
+              <Mic className="h-4 w-4" />
+            )}
+            <span>
+              {micState === 'recording' ? t('chats.send') : t('chats.sendDemoClip')}
+            </span>
+          </Button>
+        </div>
       </div>
     </div>
   );

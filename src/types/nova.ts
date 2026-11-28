@@ -66,7 +66,15 @@ export interface MessageReaction {
   emoji: string;
 }
 
-export interface EncryptedMediaKeyPayload {
+/**
+ * Demo-mode media encryption metadata kept separate from E2EE message envelopes.
+ *
+ * TODO (Phase 4 — E2EE Media Key Transport):
+ * When `FEATURE_FLAGS.ENABLE_REAL_E2EE` is enabled with `libsignal`, media AES-GCM keys
+ * MUST be serialized inside each recipient device's Signal Double Ratchet / Sender Key
+ * `EncryptedEnvelope` ciphertext rather than stored on `Message.demoMediaKey` or plaintext metadata.
+ */
+export interface DemoMediaKeyPayload {
   keyB64: string;
   ivB64: string;
   mimeType: string;
@@ -77,13 +85,15 @@ export interface EncryptedMediaKeyPayload {
   storagePath?: string;
 }
 
+/** @deprecated Use DemoMediaKeyPayload — kept for backwards compatibility with existing imports. */
+export type EncryptedMediaKeyPayload = DemoMediaKeyPayload;
+
 export interface EncryptedEnvelope {
   cipherVersion: 'placeholder-v1' | 'libsignal-pqxdh-v1';
   ciphertext: string;
   recipients: string[];
   senderDeviceId: string;
   isPlaceholder: boolean;
-  mediaKey?: EncryptedMediaKeyPayload;
 }
 
 export interface AttachmentMetadata {
@@ -121,6 +131,11 @@ export interface Message {
   /** Decrypted client-side display text (in real Supabase mode decrypted via E2EECipher) */
   text: string;
   envelope?: EncryptedEnvelope;
+  /**
+   * Demo-mode media key storage (NOT end-to-end encrypted).
+   * TODO: Remove once libsignal envelopes carry encrypted media keys per recipient device.
+   */
+  demoMediaKey?: DemoMediaKeyPayload;
   mediaId?: string;
   mediaUrl?: string;
   thumbnailUrl?: string;
@@ -259,6 +274,9 @@ export interface AiChatMessage {
   role: 'user' | 'assistant';
   text: string;
   aiGenerated?: boolean;
+  isDemoFallback?: boolean;
+  errorDetail?: string;
+  suggestions?: string[];
   selectedContextCount?: number;
   proposal?: AiActionProposal;
   state?: 'generating' | 'complete' | 'stopped' | 'unavailable' | 'error';

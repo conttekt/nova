@@ -4,12 +4,19 @@ import { Button } from '@/src/components/common/CoreUI';
 import type { AiActionProposal } from '@/src/types/nova';
 import { useTranslation } from 'react-i18next';
 
-export function AiBadge() {
+export function AiBadge({ demoFallback = false }: { demoFallback?: boolean }) {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-[var(--nv-tertiary-fixed)] px-2 py-0.5 text-[11px] font-bold text-[var(--nv-on-tertiary-fixed)]">
-      <Sparkles className="h-3 w-3" aria-hidden="true" />
-      <span>{t('ai.badge')}</span>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span className="inline-flex items-center gap-1 rounded-md bg-[var(--nv-tertiary-fixed)] px-2 py-0.5 text-[11px] font-bold text-[var(--nv-on-tertiary-fixed)]">
+        <Sparkles className="h-3 w-3" aria-hidden="true" />
+        <span>{t('ai.badge')}</span>
+      </span>
+      {demoFallback && (
+        <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-[var(--nv-on-surface)]">
+          {t('ai.demoFallbackBadge')}
+        </span>
+      )}
     </span>
   );
 }

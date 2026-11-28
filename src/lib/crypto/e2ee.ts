@@ -1,5 +1,4 @@
-import { FEATURE_FLAGS } from '@/src/lib/flags';
-import type { EncryptedEnvelope } from '@/src/types/nova';
+import type { DemoMediaKeyPayload, EncryptedEnvelope } from '@/src/types/nova';
 
 /**
  * E2EE Cipher interface required by NOVA_02_TRD and NOVA_06_Implementation_Plan.
@@ -19,6 +18,39 @@ export interface E2EECipher {
 }
 
 /**
+ * Separate Demo Media Key Store.
+ *
+ * TODO (Phase 4 — E2EE Media Key Transport):
+ * Replace this separate key store by embedding `{ keyB64, ivB64, sha256 }` directly inside
+ * each recipient device's Signal `EncryptedEnvelope` payload once `libsignal` is wired.
+ * Until `FEATURE_FLAGS.ENABLE_REAL_E2EE` is true, storage blobs are AES-GCM encrypted locally,
+ * but media key transport is demo-only and NOT end-to-end encrypted.
+ */
+export interface MediaKeyStore {
+  set(messageId: string, payload: DemoMediaKeyPayload): void;
+  get(messageId: string): DemoMediaKeyPayload | undefined;
+  delete(messageId: string): void;
+}
+
+export class DemoMediaKeyStore implements MediaKeyStore {
+  private readonly keys = new Map<string, DemoMediaKeyPayload>();
+
+  set(messageId: string, payload: DemoMediaKeyPayload): void {
+    this.keys.set(messageId, payload);
+  }
+
+  get(messageId: string): DemoMediaKeyPayload | undefined {
+    return this.keys.get(messageId);
+  }
+
+  delete(messageId: string): void {
+    this.keys.delete(messageId);
+  }
+}
+
+export const demoMediaKeyStore = new DemoMediaKeyStore();
+
+/**
  * CLEARLY NAMED PLACEHOLDER CIPHER (NOT REAL END-TO-END ENCRYPTION)
  *
  * TODO (Phase 4 — Security Critical):
@@ -28,10 +60,8 @@ export interface E2EECipher {
  * non-extractable WebCrypto key. Never invent custom cryptography.
  */
 export class PlaceholderSignalCipher implements E2EECipher {
-  readonly isPlaceholder = !FEATURE_FLAGS.ENABLE_REAL_E2EE;
-  readonly protocolLabel = FEATURE_FLAGS.ENABLE_REAL_E2EE
-    ? 'Signal PQ-XDH + Double Ratchet'
-    : 'Demo Encryption Interface (Placeholder)';
+  readonly isPlaceholder = true;
+  readonly protocolLabel = 'Demo Encryption Interface (Placeholder)';
 
   async encrypt(
     plaintext: string,

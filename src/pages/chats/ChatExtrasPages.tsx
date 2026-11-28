@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  AlertCircle,
   Camera,
   Check,
   Copy,
@@ -12,9 +13,11 @@ import {
   LogOut,
   MessageSquare,
   Mic,
+  Pause,
   Phone,
   Play,
   RefreshCw,
+  RotateCcw,
   Shield,
   Trash2,
   UserPlus,
@@ -40,11 +43,17 @@ import {
   QrMatrixSvg,
 } from '@/src/components/chat/MediaAndVoiceModals';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
-import { extractUrls, normalizeE164Phone, validateUsernameInput } from '@/src/lib/media/mediaUtils';
+import {
+  extractUrls,
+  normalizeE164Phone,
+  sanitizeFileName,
+  validateUsernameInput,
+} from '@/src/lib/media/mediaUtils';
 import { canPerformGroupAction, novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
 import { useAppStore } from '@/src/store/useAppStore';
-import type { Profile } from '@/src/types/nova';
+import type { Message, Profile } from '@/src/types/nova';
 
 export function NewChatDiscoverPage() {
   const { t } = useTranslation();
@@ -62,23 +71,28 @@ export function NewChatDiscoverPage() {
     found?: Profile;
     notFoundTarget?: string;
     error?: string;
+    detail?: string;
+    retryMode?: 'phone' | 'username';
   }>({ searched: false });
   const [sheetProfile, setSheetProfile] = useState<Profile | null>(null);
   const [reportTarget, setReportTarget] = useState<Profile | null>(null);
 
   const people = novaService.searchPeople(query);
 
-  const handlePhoneLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runPhoneLookup = async () => {
     const res = await novaService.lookupByPhone(countryCode, phoneInput);
     if (!res.valid) {
       setLookupResult({ searched: false, error: t('chats.invalidE164Error') });
       return;
     }
     if (!res.ok) {
+      const msg = res.rateLimited ? t('chats.rateLimitedError') : res.error || t('chats.lookupFailedToast');
+      pushToast(msg, 'danger');
       setLookupResult({
         searched: false,
-        error: res.rateLimited ? t('chats.rateLimitedError') : res.error,
+        error: msg,
+        detail: res.detail,
+        retryMode: 'phone',
       });
       return;
     }
@@ -89,17 +103,25 @@ export function NewChatDiscoverPage() {
     });
   };
 
-  const handleUsernameLookup = async (e: React.FormEvent) => {
+  const handlePhoneLookup = async (e: React.FormEvent) => {
     e.preventDefault();
+    await runPhoneLookup();
+  };
+
+  const runUsernameLookup = async () => {
     const res = await novaService.lookupByUsername(usernameInput);
     if (!res.valid) {
       setLookupResult({ searched: false, error: t('auth.usernameHint') });
       return;
     }
     if (!res.ok) {
+      const msg = res.rateLimited ? t('chats.rateLimitedError') : res.error || t('chats.lookupFailedToast');
+      pushToast(msg, 'danger');
       setLookupResult({
         searched: false,
-        error: res.rateLimited ? t('chats.rateLimitedError') : res.error,
+        error: msg,
+        detail: res.detail,
+        retryMode: 'username',
       });
       return;
     }
@@ -108,6 +130,11 @@ export function NewChatDiscoverPage() {
       found: res.profile,
       notFoundTarget: `@${res.username}`,
     });
+  };
+
+  const handleUsernameLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runUsernameLookup();
   };
 
   const inviteText = `Join me on NOVA Chat: https://novachat.app/invite/${db.me.username}`;
@@ -235,6 +262,40 @@ export function NewChatDiscoverPage() {
               <span>{t('chats.lookupUsernameBtn')}</span>
             </Button>
           </form>
+        )}
+
+        {mode !== 'directory' && lookupResult.error && lookupResult.retryMode && (
+          <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 space-y-2.5 text-xs">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--nv-danger)] mt-0.5" />
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="font-bold text-[var(--nv-danger)]">{lookupResult.error}</p>
+                {lookupResult.detail && (
+                  <p className="break-all rounded-lg bg-black/10 px-2.5 py-1.5 font-mono-code text-[11px] text-[var(--nv-on-surface-variant)]">
+                    {t('chats.technicalDetail')}: {lookupResult.detail}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  lookupResult.retryMode === 'phone' ? void runPhoneLookup() : void runUsernameLookup()
+                }
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>{t('ai.retry')}</span>
+              </Button>
+              <Link
+                to="/settings/system-status"
+                className="inline-flex min-h-[36px] items-center rounded-xl px-3 text-xs font-bold text-[var(--nv-primary)] underline"
+              >
+                {t('settings.systemStatusTitle')}
+              </Link>
+            </div>
+          </div>
         )}
 
         {mode !== 'directory' && lookupResult.searched && (
@@ -701,6 +762,147 @@ export function MessageSearchPage() {
   );
 }
 
+function MediaGridTile({
+  message,
+  onOpen,
+}: {
+  message: Message;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const resolvedMediaUrl = useResolvedMediaUrl(message.mediaId, message.mediaUrl);
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="overflow-hidden rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] text-start cursor-pointer"
+    >
+      {message.kind === 'video' ? (
+        <div className="relative flex h-36 items-center justify-center bg-slate-900">
+          {message.thumbnailUrl ? (
+            <img
+              src={message.thumbnailUrl}
+              alt={message.mediaName || t('chats.media')}
+              className="h-36 w-full object-cover opacity-80"
+            />
+          ) : resolvedMediaUrl ? (
+            <video
+              src={resolvedMediaUrl}
+              muted
+              playsInline
+              preload="metadata"
+              className="h-36 w-full object-cover opacity-80"
+            />
+          ) : null}
+          <Play className="absolute h-8 w-8 text-white drop-shadow" />
+        </div>
+      ) : resolvedMediaUrl ? (
+        <img
+          src={resolvedMediaUrl}
+          alt={message.mediaName || t('chats.media')}
+          className="h-36 w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-36 items-center justify-center bg-[var(--nv-surface-low)]">
+          <ImageIcon className="h-8 w-8 text-[var(--nv-outline)]" />
+        </div>
+      )}
+      <p className="truncate p-2 text-xs font-medium">{message.mediaName || message.text}</p>
+    </button>
+  );
+}
+
+function SharedDocRow({ message }: { message: Message }) {
+  const { t } = useTranslation();
+  const resolvedMediaUrl = useResolvedMediaUrl(message.mediaId, message.mediaUrl);
+
+  return (
+    <div className="flex items-center justify-between rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-3.5">
+      <div className="flex items-center gap-3 min-w-0">
+        <FileText className="h-5 w-5 shrink-0 text-[var(--nv-primary)]" />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold">{sanitizeFileName(message.mediaName || message.text)}</p>
+          <p className="text-xs text-[var(--nv-on-surface-variant)]">
+            {message.mediaSize ||
+              (FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('chats.encryptedDocLabel') : t('chats.docLabel'))}
+          </p>
+        </div>
+      </div>
+      {resolvedMediaUrl ? (
+        <a
+          href={resolvedMediaUrl}
+          download={sanitizeFileName(message.mediaName || 'document')}
+          rel="noopener noreferrer"
+          aria-label={t('chats.downloadDoc')}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--nv-surface-container)] px-3 text-xs font-semibold text-[var(--nv-primary)]"
+        >
+          <Download className="h-4 w-4" />
+          <span>{t('chats.downloadDoc')}</span>
+        </a>
+      ) : (
+        <span className="text-xs font-semibold text-[var(--nv-primary)]">
+          {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('chats.encryptedDocLabel') : t('chats.docLabel')}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function SharedVoiceRow({ message }: { message: Message }) {
+  const { t } = useTranslation();
+  const resolvedMediaUrl = useResolvedMediaUrl(message.mediaId, message.mediaUrl);
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const togglePlay = () => {
+    if (!resolvedMediaUrl || !audioRef.current) return;
+    if (playing) {
+      audioRef.current.pause();
+      setPlaying(false);
+    } else {
+      void audioRef.current.play().catch(() => setPlaying(false));
+      setPlaying(true);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-3.5">
+      <div className="flex items-center gap-3 min-w-0">
+        {resolvedMediaUrl && (
+          <audio
+            ref={audioRef}
+            src={resolvedMediaUrl}
+            onEnded={() => setPlaying(false)}
+            onError={() => setPlaying(false)}
+            className="hidden"
+          />
+        )}
+        <button
+          type="button"
+          onClick={togglePlay}
+          disabled={!resolvedMediaUrl}
+          aria-label={playing ? t('chats.pauseVoice') : t('chats.playVoice')}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--nv-surface-container)] text-[var(--nv-primary)] disabled:opacity-50 cursor-pointer"
+        >
+          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </button>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold">{message.senderName}</p>
+          <p className="text-xs text-[var(--nv-on-surface-variant)]">
+            {t('chats.durationLabel', {
+              duration: `0:${String(message.durationSec ?? 12).padStart(2, '0')}`,
+            })}
+          </p>
+        </div>
+      </div>
+      <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
+        {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+      </bdi>
+    </div>
+  );
+}
+
 export function MediaLinksDocsPage() {
   const { t } = useTranslation();
   const { id = 'conv-elena' } = useParams<{ id: string }>();
@@ -735,40 +937,17 @@ export function MediaLinksDocsPage() {
           ]}
         />
 
+        {!FEATURE_FLAGS.ENABLE_REAL_E2EE && (
+          <p className="rounded-xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-low)] px-3.5 py-2.5 text-xs text-[var(--nv-on-surface-variant)]">
+            {t('chats.mediaDemoEncryptionNote')}
+          </p>
+        )}
+
         {tab === 'media' &&
           (media.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {media.map((m, idx) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  className="overflow-hidden rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] text-start cursor-pointer"
-                >
-                  {m.kind === 'video' ? (
-                    <div className="relative flex h-36 items-center justify-center bg-slate-900">
-                      {m.thumbnailUrl && (
-                        <img
-                          src={m.thumbnailUrl}
-                          alt={m.mediaName || t('chats.media')}
-                          className="h-36 w-full object-cover opacity-80"
-                        />
-                      )}
-                      <Play className="absolute h-8 w-8 text-white drop-shadow" />
-                    </div>
-                  ) : m.mediaUrl ? (
-                    <img
-                      src={m.mediaUrl}
-                      alt={m.mediaName || t('chats.media')}
-                      className="h-36 w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-36 items-center justify-center bg-[var(--nv-surface-low)]">
-                      <ImageIcon className="h-8 w-8 text-[var(--nv-outline)]" />
-                    </div>
-                  )}
-                  <p className="truncate p-2 text-xs font-medium">{m.mediaName || m.text}</p>
-                </button>
+                <MediaGridTile key={m.id} message={m} onOpen={() => setLightboxIdx(idx)} />
               ))}
             </div>
           ) : (
@@ -807,36 +986,7 @@ export function MediaLinksDocsPage() {
           (docs.length ? (
             <div className="space-y-2">
               {docs.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex items-center justify-between rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-3.5"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <FileText className="h-5 w-5 shrink-0 text-[var(--nv-primary)]" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">{m.mediaName || m.text}</p>
-                      <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                        {m.mediaSize ||
-                          (FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('chats.encryptedDocLabel') : t('chats.docLabel'))}
-                      </p>
-                    </div>
-                  </div>
-                  {m.mediaUrl ? (
-                    <a
-                      href={m.mediaUrl}
-                      download={m.mediaName || 'document'}
-                      aria-label={t('chats.downloadDoc')}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--nv-surface-container)] px-3 text-xs font-semibold text-[var(--nv-primary)]"
-                    >
-                      <Download className="h-4 w-4" />
-                      <span>{t('chats.downloadDoc')}</span>
-                    </a>
-                  ) : (
-                    <span className="text-xs font-semibold text-[var(--nv-primary)]">
-                      {FEATURE_FLAGS.ENABLE_REAL_E2EE ? t('chats.encryptedDocLabel') : t('chats.docLabel')}
-                    </span>
-                  )}
-                </div>
+                <SharedDocRow key={m.id} message={m} />
               ))}
             </div>
           ) : (
@@ -847,25 +997,7 @@ export function MediaLinksDocsPage() {
           (voice.length ? (
             <div className="space-y-2">
               {voice.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex items-center justify-between rounded-2xl border border-[var(--nv-outline-variant)]/60 bg-[var(--nv-surface-lowest)] p-3.5"
-                >
-                  <div className="flex items-center gap-3">
-                    <Mic className="h-5 w-5 text-[var(--nv-tertiary)]" />
-                    <div>
-                      <p className="text-sm font-bold">{m.senderName}</p>
-                      <p className="text-xs text-[var(--nv-on-surface-variant)]">
-                        {t('chats.durationLabel', {
-                          duration: `0:${String(m.durationSec ?? 12).padStart(2, '0')}`,
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                  <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
-                    {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </bdi>
-                </div>
+                <SharedVoiceRow key={m.id} message={m} />
               ))}
             </div>
           ) : (
@@ -1201,6 +1333,8 @@ export function GroupInvitePage() {
   const [lookupInput, setLookupInput] = useState('');
   const [lookupStatus, setLookupStatus] = useState<{
     message?: string;
+    detail?: string;
+    isError?: boolean;
     notFound?: boolean;
     foundProfile?: Profile;
   }>({});
@@ -1215,20 +1349,21 @@ export function GroupInvitePage() {
   const canResetInvite = canPerformGroupAction(conv, db.me.id, 'reset_invite');
   const canAdd = canPerformGroupAction(conv, db.me.id, 'add_member');
 
-  const handleLookupAndFind = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runLookupAndFind = async () => {
     const raw = lookupInput.trim();
     if (!raw) return;
     const isPhoneLike = /^[+\d\s()-]{6,}$/.test(raw);
     if (isPhoneLike) {
       const parsed = normalizeE164Phone('+92', raw);
       if (!parsed.valid) {
-        setLookupStatus({ message: t('chats.invalidE164Error') });
+        setLookupStatus({ message: t('chats.invalidE164Error'), isError: true });
         return;
       }
       const res = await novaService.lookupByPhone('+92', raw);
       if (!res.ok) {
-        setLookupStatus({ message: res.error });
+        const msg = res.error || t('chats.lookupFailedToast');
+        pushToast(msg, 'danger');
+        setLookupStatus({ message: msg, detail: res.detail, isError: true });
         return;
       }
       if (res.profile) {
@@ -1241,17 +1376,24 @@ export function GroupInvitePage() {
 
     const userCheck = validateUsernameInput(raw);
     if (!userCheck.valid) {
-      setLookupStatus({ message: t('auth.usernameHint') });
+      setLookupStatus({ message: t('auth.usernameHint'), isError: true });
       return;
     }
     const res = await novaService.lookupByUsername(raw);
     if (!res.ok) {
-      setLookupStatus({ message: res.error });
+      const msg = res.error || t('chats.lookupFailedToast');
+      pushToast(msg, 'danger');
+      setLookupStatus({ message: msg, detail: res.detail, isError: true });
     } else if (res.profile) {
       setLookupStatus({ foundProfile: res.profile });
     } else {
       setLookupStatus({ notFound: true, message: t('chats.userNotOnNovaInvite') });
     }
+  };
+
+  const handleLookupAndFind = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runLookupAndFind();
   };
 
   return (
@@ -1316,8 +1458,39 @@ export function GroupInvitePage() {
             </form>
 
             {lookupStatus.message && (
-              <div className="rounded-xl bg-[var(--nv-surface-low)] p-3 text-xs space-y-2">
-                <p className="font-semibold text-[var(--nv-on-surface)]">{lookupStatus.message}</p>
+              <div
+                className={`rounded-xl p-3 text-xs space-y-2 ${
+                  lookupStatus.isError
+                    ? 'border border-red-500/40 bg-red-500/10'
+                    : 'bg-[var(--nv-surface-low)]'
+                }`}
+              >
+                <p
+                  className={`font-semibold ${
+                    lookupStatus.isError ? 'text-[var(--nv-danger)]' : 'text-[var(--nv-on-surface)]'
+                  }`}
+                >
+                  {lookupStatus.message}
+                </p>
+                {lookupStatus.detail && (
+                  <p className="break-all rounded-lg bg-black/10 px-2.5 py-1.5 font-mono-code text-[11px] text-[var(--nv-on-surface-variant)]">
+                    {t('chats.technicalDetail')}: {lookupStatus.detail}
+                  </p>
+                )}
+                {lookupStatus.isError && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant="secondary" onClick={() => void runLookupAndFind()}>
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>{t('ai.retry')}</span>
+                    </Button>
+                    <Link
+                      to="/settings/system-status"
+                      className="inline-flex min-h-[36px] items-center rounded-xl px-2 text-xs font-bold text-[var(--nv-primary)] underline"
+                    >
+                      {t('settings.systemStatusTitle')}
+                    </Link>
+                  </div>
+                )}
                 {lookupStatus.notFound && (
                   <Button
                     size="sm"

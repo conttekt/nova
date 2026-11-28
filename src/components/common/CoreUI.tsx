@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   ChevronLeft,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/src/store/useAppStore';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
 import { useTranslation } from 'react-i18next';
 import type { LanguageCode, ThemeMode } from '@/src/types/nova';
 
@@ -65,6 +67,7 @@ export function Avatar({
   imageUrl?: string;
 }) {
   const { t } = useTranslation();
+  const resolvedImageUrl = useResolvedMediaUrl(undefined, imageUrl);
   const dims = {
     sm: 'h-9 w-9 text-xs',
     md: 'h-11 w-11 text-sm',
@@ -81,8 +84,8 @@ export function Avatar({
 
   return (
     <div className={`relative inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ${dims}`} style={{ backgroundColor: color }}>
-      {imageUrl ? (
-        <img src={imageUrl} alt={name} className="h-full w-full rounded-full object-cover" />
+      {resolvedImageUrl ? (
+        <img src={resolvedImageUrl} alt={name} className="h-full w-full rounded-full object-cover" />
       ) : (
         <span>{isGroup ? `${initials || 'GR'}` : initials || 'N'}</span>
       )}
@@ -383,6 +386,27 @@ export function DemoModeBanner() {
       className="border-b border-amber-500/35 bg-amber-500/12 px-4 py-1.5 text-center text-xs font-semibold text-[var(--nv-on-surface)]"
     >
       {t('app.demoModeBanner')}
+    </div>
+  );
+}
+
+export function BackendFallbackBanner() {
+  const { t } = useTranslation();
+  const backendFallbackActive = useAppStore((s) => s.backendFallbackActive);
+  if (!backendFallbackActive) return null;
+
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-center gap-2 border-b border-amber-500/35 bg-amber-500/15 px-4 py-1.5 text-center text-xs font-semibold text-[var(--nv-on-surface)]"
+    >
+      <span>{t('settings.backendFallbackBanner')}</span>
+      <Link
+        to="/settings/system-status"
+        className="underline font-bold text-[var(--nv-primary)] hover:opacity-80"
+      >
+        {t('settings.systemStatusTitle')}
+      </Link>
     </div>
   );
 }

@@ -5,6 +5,7 @@
  */
 const DB_NAME = 'nova_media_v1';
 const STORE_NAME = 'blobs';
+export const NOVA_IDB_SCHEME = 'nova-idb://';
 
 interface StoredMediaEntry {
   id: string;
@@ -16,6 +17,21 @@ interface StoredMediaEntry {
 
 const memoryFallback = new Map<string, StoredMediaEntry>();
 const objectUrlCache = new Map<string, string>();
+const liveSessionUrls = new Set<string>();
+
+export function makeIndexedDbMediaRef(id: string): string {
+  return `${NOVA_IDB_SCHEME}${id}`;
+}
+
+export function parseIndexedDbMediaRef(url?: string): string | null {
+  if (!url || !url.startsWith(NOVA_IDB_SCHEME)) return null;
+  const id = url.slice(NOVA_IDB_SCHEME.length).trim();
+  return id || null;
+}
+
+export function isLiveSessionBlobUrl(url?: string): boolean {
+  return Boolean(url && liveSessionUrls.has(url));
+}
 
 function openMediaDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -62,9 +78,13 @@ export async function saveMediaBlob(
 
   if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     const existing = objectUrlCache.get(id);
-    if (existing) URL.revokeObjectURL(existing);
+    if (existing) {
+      liveSessionUrls.delete(existing);
+      URL.revokeObjectURL(existing);
+    }
     const url = URL.createObjectURL(blob);
     objectUrlCache.set(id, url);
+    liveSessionUrls.add(url);
     return url;
   }
   return '';
@@ -75,9 +95,10 @@ export async function getMediaBlobUrl(id: string): Promise<string | null> {
   if (cached) return cached;
 
   const mem = memoryFallback.get(id);
-  if (mem && typeof URL !== 'undefined') {
+  if (mem && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     const url = URL.createObjectURL(mem.blob);
     objectUrlCache.set(id, url);
+    liveSessionUrls.add(url);
     return url;
   }
 
@@ -91,10 +112,11 @@ export async function getMediaBlobUrl(id: string): Promise<string | null> {
     req.onerror = () => resolve(undefined);
   });
 
-  if (entry?.blob && typeof URL !== 'undefined') {
+  if (entry?.blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     memoryFallback.set(id, entry);
     const url = URL.createObjectURL(entry.blob);
     objectUrlCache.set(id, url);
+    liveSessionUrls.add(url);
     return url;
   }
   return null;
@@ -104,6 +126,7 @@ export async function deleteMediaBlob(id: string): Promise<void> {
   memoryFallback.delete(id);
   const existing = objectUrlCache.get(id);
   if (existing && typeof URL !== 'undefined') {
+    liveSessionUrls.delete(existing);
     URL.revokeObjectURL(existing);
     objectUrlCache.delete(id);
   }

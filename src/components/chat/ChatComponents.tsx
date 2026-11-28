@@ -34,9 +34,10 @@ import {
 } from 'lucide-react';
 import { Avatar, IconButton } from '@/src/components/common/CoreUI';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
-import { extractUrls, type MediaCategory } from '@/src/lib/media/mediaUtils';
+import { extractUrls, sanitizeFileName, type MediaCategory } from '@/src/lib/media/mediaUtils';
 import type { Conversation, Message, MessageDeliveryState, Profile } from '@/src/types/nova';
 import { useTranslation } from 'react-i18next';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
 import { VoiceRecorderBar } from './MediaAndVoiceModals';
 
 export function formatShortTime(iso: string): string {
@@ -330,7 +331,9 @@ export function MessageBubble({
   const { t } = useTranslation();
   const [playingVoice, setPlayingVoice] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.5 | 2>(1);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const resolvedMediaUrl = useResolvedMediaUrl(message.mediaId, message.mediaUrl);
 
   if (message.kind === 'system') {
     return (
@@ -347,20 +350,23 @@ export function MessageBubble({
 
   const toggleVoicePlayback = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (message.mediaUrl && audioRef.current) {
-      if (playingVoice) {
-        audioRef.current.pause();
-        setPlayingVoice(false);
-      } else {
-        audioRef.current.playbackRate = playbackRate;
-        void audioRef.current.play().catch(() => {
-          // fallback visual playback if browser blocks codec
-        });
-        setPlayingVoice(true);
-      }
+    setAudioError(null);
+    if (!resolvedMediaUrl || !audioRef.current) {
+      setAudioError(t('chats.voiceUnavailable'));
+      setPlayingVoice(false);
       return;
     }
-    setPlayingVoice((p) => !p);
+    if (playingVoice) {
+      audioRef.current.pause();
+      setPlayingVoice(false);
+    } else {
+      audioRef.current.playbackRate = playbackRate;
+      void audioRef.current.play().catch(() => {
+        setPlayingVoice(false);
+        setAudioError(t('chats.voiceCodecError'));
+      });
+      setPlayingVoice(true);
+    }
   };
 
   const cycleRate = (e: React.MouseEvent) => {
@@ -427,7 +433,7 @@ export function MessageBubble({
             <p className="text-sm italic opacity-75">{t('chats.deletedMessage')}</p>
           ) : (
             <>
-              {message.kind === 'image' && message.mediaUrl && (
+              {message.kind === 'image' && resolvedMediaUrl && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -438,7 +444,7 @@ export function MessageBubble({
                   className="mb-2 block w-full overflow-hidden rounded-xl cursor-zoom-in"
                 >
                   <img
-                    src={message.mediaUrl}
+                    src={resolvedMediaUrl}
                     alt={message.mediaName || t('chats.sharedAttachment')}
                     className="max-h-60 w-full rounded-xl object-cover"
                   />
@@ -453,9 +459,9 @@ export function MessageBubble({
                   }}
                   className="relative mb-2 overflow-hidden rounded-xl bg-black/40 cursor-pointer"
                 >
-                  {message.mediaUrl ? (
+                  {resolvedMediaUrl ? (
                     <video
-                      src={message.mediaUrl}
+                      src={resolvedMediaUrl}
                       poster={message.thumbnailUrl}
                       controls
                       onClick={(e) => e.stopPropagation()}
@@ -482,7 +488,7 @@ export function MessageBubble({
                   <div className="flex min-w-0 items-center gap-2.5">
                     <FileText className="h-5 w-5 shrink-0" />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold">{message.mediaName || message.text}</p>
+                      <p className="truncate text-xs font-bold">{sanitizeFileName(message.mediaName || message.text)}</p>
                       <p className="text-[10px] opacity-80">
                         {message.mediaSize ||
                           (FEATURE_FLAGS.ENABLE_REAL_E2EE
@@ -491,10 +497,11 @@ export function MessageBubble({
                       </p>
                     </div>
                   </div>
-                  {message.mediaUrl && (
+                  {resolvedMediaUrl && (
                     <a
-                      href={message.mediaUrl}
-                      download={message.mediaName || 'document'}
+                      href={resolvedMediaUrl}
+                      download={sanitizeFileName(message.mediaName || 'document')}
+                      rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       aria-label={t('chats.downloadDoc')}
                       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 hover:bg-white/25"
@@ -506,43 +513,52 @@ export function MessageBubble({
               )}
 
               {message.kind === 'voice' && (
-                <div className="flex items-center gap-2 py-0.5">
-                  {message.mediaUrl && (
-                    <audio
-                      ref={audioRef}
-                      src={message.mediaUrl}
-                      onEnded={() => setPlayingVoice(false)}
-                      className="hidden"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    aria-label={playingVoice ? t('chats.pauseVoice') : t('chats.playVoice')}
-                    onClick={toggleVoicePlayback}
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 cursor-pointer"
-                  >
-                    {playingVoice ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                  </button>
-                  <div className="flex items-center gap-0.5">
-                    {[4, 8, 12, 7, 14, 9, 5, 11, 13, 6, 8, 10].map((h, idx) => (
-                      <span
-                        key={idx}
-                        className={`w-1 rounded-full ${playingVoice ? 'bg-[var(--nv-accent)]' : 'bg-current opacity-65'}`}
-                        style={{ height: `${h + 4}px` }}
+                <div className="space-y-1 py-0.5">
+                  <div className="flex items-center gap-2">
+                    {resolvedMediaUrl && (
+                      <audio
+                        ref={audioRef}
+                        src={resolvedMediaUrl}
+                        onEnded={() => setPlayingVoice(false)}
+                        onError={() => {
+                          setPlayingVoice(false);
+                          setAudioError(t('chats.voiceCodecError'));
+                        }}
+                        className="hidden"
                       />
-                    ))}
+                    )}
+                    <button
+                      type="button"
+                      aria-label={playingVoice ? t('chats.pauseVoice') : t('chats.playVoice')}
+                      onClick={toggleVoicePlayback}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 cursor-pointer"
+                    >
+                      {playingVoice ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    </button>
+                    <div className="flex items-center gap-0.5">
+                      {[4, 8, 12, 7, 14, 9, 5, 11, 13, 6, 8, 10].map((h, idx) => (
+                        <span
+                          key={idx}
+                          className={`w-1 rounded-full ${playingVoice ? 'bg-[var(--nv-accent)]' : 'bg-current opacity-65'}`}
+                          style={{ height: `${h + 4}px` }}
+                        />
+                      ))}
+                    </div>
+                    <bdi dir="ltr" className="text-xs font-mono-code opacity-90">
+                      0:{String(message.durationSec ?? 12).padStart(2, '0')}
+                    </bdi>
+                    <button
+                      type="button"
+                      onClick={cycleRate}
+                      aria-label={t('chats.playbackSpeed')}
+                      className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold hover:bg-white/25 cursor-pointer"
+                    >
+                      {playbackRate}x
+                    </button>
                   </div>
-                  <bdi dir="ltr" className="text-xs font-mono-code opacity-90">
-                    0:{String(message.durationSec ?? 12).padStart(2, '0')}
-                  </bdi>
-                  <button
-                    type="button"
-                    onClick={cycleRate}
-                    aria-label={t('chats.playbackSpeed')}
-                    className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold hover:bg-white/25 cursor-pointer"
-                  >
-                    {playbackRate}x
-                  </button>
+                  {audioError && (
+                    <p className="text-[10px] font-semibold text-amber-200">{audioError}</p>
+                  )}
                 </div>
               )}
 
@@ -854,6 +870,11 @@ export function AttachmentMenu({
           </button>
         ))}
       </div>
+      {!FEATURE_FLAGS.ENABLE_REAL_E2EE && (
+        <p className="mt-1.5 rounded-xl bg-[var(--nv-surface-low)] px-2.5 py-2 text-[10px] leading-snug text-[var(--nv-on-surface-variant)]">
+          {t('chats.mediaDemoEncryptionNote')}
+        </p>
+      )}
     </div>
   );
 }

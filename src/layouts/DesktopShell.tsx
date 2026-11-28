@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   Avatar,
+  BackendFallbackBanner,
   DemoModeBanner,
   LanguageSwitcher,
   Logo,
@@ -112,6 +113,7 @@ export function AppShell({
       <DesktopRail />
       <div className={`md:ps-18 ${hideBottomNav ? '' : 'pb-16 md:pb-0'}`}>
         <DemoModeBanner />
+        <BackendFallbackBanner />
         <div className="hidden md:flex items-center justify-end gap-2 border-b border-[var(--nv-outline-variant)]/40 bg-[var(--nv-surface-lowest)]/80 px-4 py-1.5">
           <LanguageSwitcher compact />
         </div>

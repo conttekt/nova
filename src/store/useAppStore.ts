@@ -43,6 +43,8 @@ interface AppStoreState {
   adminMfaVerified: boolean;
   toasts: ToastItem[];
   lastReadConversationId: string | null;
+  backendFallbackActive: boolean;
+  backendFallbackReason: string | null;
 
   setTheme: (theme: ThemeMode) => void;
   setLanguage: (lang: LanguageCode) => void;
@@ -64,6 +66,7 @@ interface AppStoreState {
   pushToast: (message: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: string) => void;
   setLastReadConversationId: (id: string | null) => void;
+  setBackendFallback: (active: boolean, reason?: string | null) => void;
 }
 
 function readLocal<T>(key: string, fallback: T): T {
@@ -157,6 +160,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   adminMfaVerified: initialAdmin.adminMfaVerified,
   toasts: [],
   lastReadConversationId: null,
+  backendFallbackActive: false,
+  backendFallbackReason: null,
 
   setTheme: (theme) => {
     writeLocal('nova_theme', theme);
@@ -255,4 +260,6 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
   setLastReadConversationId: (lastReadConversationId) => set({ lastReadConversationId }),
+  setBackendFallback: (backendFallbackActive, backendFallbackReason = null) =>
+    set({ backendFallbackActive, backendFallbackReason }),
 }));

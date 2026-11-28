@@ -18,6 +18,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   Avatar,
+  BackendFallbackBanner,
   Button,
   DemoModeBanner,
   LanguageSwitcher,
@@ -38,6 +39,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--nv-surface)] text-[var(--nv-on-surface)] flex flex-col">
       <DemoModeBanner />
+      <BackendFallbackBanner />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
         <Logo />
         <div className="flex items-center gap-2">

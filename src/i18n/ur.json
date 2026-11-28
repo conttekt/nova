@@ -175,6 +175,8 @@
     "attachFile": "فائل منسلک کریں",
     "attachHeader": "فائل منسلک کریں",
     "attachDemoHeader": "فائل منسلک کریں (ڈیمو)",
+    "mediaDemoEncryptionNote": "ڈیمو انکرپشن: فائلیں اسٹوریج میں محفوظ ہیں لیکن ان کی کیز ابھی اینڈ ٹو اینڈ محفوظ نہیں ہیں۔",
+    "mediaE2eeNote": "اینڈ ٹو اینڈ انکرپٹڈ میڈیا: AES-256-GCM کیز ہر وصول کنندہ کے آلے کے لیے محفوظ ہیں۔",
     "photoMedia": "تصویر / میڈیا",
     "documentItem": "دستاویز منسلک کریں",
     "encryptedDocItem": "انکرپٹڈ دستاویز",
@@ -391,7 +393,16 @@
     "deletedGroupToast": "گروپ حذف کر دیا گیا",
     "addByPhoneOrUsernameTitle": "فون یا یوزر نیم سے شامل کریں",
     "userNotOnNovaInvite": "ابھی نووا چیٹ پر نہیں ہیں — اس کے بجائے گروپ دعوتی لنک شیئر کریں۔",
-    "inviteByLinkBtn": "گروپ دعوتی لنک کاپی کریں"
+    "inviteByLinkBtn": "گروپ دعوتی لنک کاپی کریں",
+    "voiceUnavailable": "وائس کلپ دستیاب نہیں یا لوڈ نہیں ہو سکا۔",
+    "voiceCodecError": "یہ براؤزر اس آڈیو فارمیٹ کو نہیں چلا سکتا۔",
+    "voiceMicDenied": "مائیکروفون کی اجازت مسترد کر دی گئی۔ براؤزر سیٹنگز سے اجازت دیں یا ڈیمو وائس کلپ بھیجیں۔",
+    "voiceMicMissing": "اس آلے پر مائیکروفون موجود نہیں ہے۔ مائیک منسلک کریں یا ڈیمو وائس کلپ بھیجیں۔",
+    "voiceMicUnsupported": "اس براؤزر میں آڈیو ریکارڈنگ دستیاب نہیں ہے۔ آپ ڈیمو وائس کلپ بھیج سکتے ہیں۔",
+    "retryMic": "مائیک دوبارہ چیک کریں",
+    "sendDemoClip": "ڈیمو کلپ بھیجیں",
+    "lookupFailedToast": "تلاش ناکام ہو گئی۔ براہ کرم کنکشن یا بیک اینڈ کی حالت چیک کریں۔",
+    "technicalDetail": "تکنیکی تفصیل"
   },
   "status": {
     "title": "نووا اسٹیٹس",
@@ -562,7 +573,11 @@
     "presetDraft": "ایلینا کو بھیجنے کے لیے جواب کا مسودہ بنائیں",
     "presetTranslate": "آخری پیغام کا اردو میں ترجمہ کریں",
     "presetSummarize": "منتخب پیغامات کا خلاصہ بنائیں",
-    "presetPrivacy": "ریڈ رسیپٹس کی رازداری تبدیل کرنے کی تیاری کریں"
+    "presetPrivacy": "ریڈ رسیپٹس کی رازداری تبدیل کرنے کی تیاری کریں",
+    "demoFallbackBadge": "ڈیمو AI — حقیقی جوابات کے لیے بیک اینڈ جوڑیں",
+    "backendFallbackErrorNote": "لائیو AI بیک اینڈ دستیاب نہیں ({{detail}})۔ ڈیمو AI نے جواب دیا۔",
+    "checkSystemStatus": "سسٹم اسٹیٹس دیکھیں",
+    "liveStreaming": "لائیو جواب موصول ہو رہا ہے..."
   },
   "settings": {
     "title": "سیٹنگز",
@@ -686,7 +701,26 @@
     "setNewPinTitle": "نیا 6 ہندسوں کا پن مقرر کریں",
     "pinPlaceholder": "6 ہندسوں کا پن",
     "savePin": "پن محفوظ کریں",
-    "pinUpdatedToast": "دو مرحلہ پن اپ ڈیٹ ہو گیا"
+    "pinUpdatedToast": "دو مرحلہ پن اپ ڈیٹ ہو گیا",
+    "backendFallbackBanner": "بیک اینڈ اسکیما/RPCs تیار نہیں — آف لائن ڈیمو فال بیک فعال ہے۔",
+    "systemStatusTitle": "سسٹم اسٹیٹس",
+    "systemStatusDesc": "سپابیس ٹیبلز، RPCs، اسٹوریج بکٹس، رئیل ٹائم اور AI ورکر کی لائیو جانچ",
+    "rerunDiagnostics": "دوبارہ جانچ کریں",
+    "checkingDiagnostics": "جانچ ہو رہی ہے...",
+    "diagPass": "کامیاب",
+    "diagWarn": "انتباہ",
+    "diagFail": "ناکام",
+    "diagSupabaseLabel": "سپابیس بیک اینڈ",
+    "diagAiLabel": "نووا AI ورکر",
+    "diagModeLabel": "فعال موڈ",
+    "diagReady": "منسلک",
+    "diagFallback": "ڈیمو فال بیک فعال",
+    "diagOfflineDemo": "آف لائن ڈیمو",
+    "diagHealthy": "دستیاب",
+    "diagUnavailable": "دستیاب نہیں (ڈیمو AI)",
+    "diagLastChecked": "آخری جانچ:",
+    "diagCopyHint": "حل کاپی کریں",
+    "diagHintCopied": "ہدایات کاپی ہو گئیں"
   },
   "admin": {
     "wordmark": "نووا ایڈمن",

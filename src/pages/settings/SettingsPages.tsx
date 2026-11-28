@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Activity,
   Bell,
   Camera,
   ChevronRight,
@@ -65,6 +66,7 @@ export function SettingsHomePage() {
     },
     { to: '/settings/notifications', icon: Bell, label: t('settings.notifications'), desc: t('settings.notificationsDesc') },
     { to: '/settings/ai', icon: Sparkles, label: t('settings.ai'), desc: t('settings.aiDesc') },
+    { to: '/settings/system-status', icon: Activity, label: t('settings.systemStatusTitle'), desc: t('settings.systemStatusDesc') },
     { to: '/settings/help', icon: HelpCircle, label: t('settings.help'), desc: t('settings.helpDesc') },
     { to: '/settings/delete-account', icon: Trash2, label: t('settings.deleteAccount'), desc: t('settings.deleteAccountDesc') },
   ];

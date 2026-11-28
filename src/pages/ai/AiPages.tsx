@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Bot,
@@ -34,8 +34,10 @@ export function NovaAiAssistantPage() {
 
   const [prompt, setPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [simState, setSimState] = useState<'normal' | 'unavailable' | 'error'>('normal');
-  const timerRef = useRef<number | null>(null);
+  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const sendPrompt = async (customPrompt?: string) => {
     const q = (customPrompt ?? prompt).trim();
@@ -43,6 +45,7 @@ export function NovaAiAssistantPage() {
     if (!customPrompt) setPrompt('');
 
     if (simState !== 'normal') {
+      setLastFailedPrompt(q);
       pushToast(
         simState === 'unavailable' ? t('ai.unavailableToast') : t('ai.failedToast'),
         'danger'
@@ -50,18 +53,37 @@ export function NovaAiAssistantPage() {
       return;
     }
 
+    setLastFailedPrompt(null);
+    setStreamingText('');
     setGenerating(true);
-    timerRef.current = window.setTimeout(async () => {
-      await novaService.askNovaAi({ prompt: q });
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const reply = await novaService.askNovaAi({
+        prompt: q,
+        signal: controller.signal,
+        onDelta: (partial) => setStreamingText(partial),
+      });
+      if (reply.errorDetail) {
+        setLastFailedPrompt(q);
+      }
+    } catch {
+      setLastFailedPrompt(q);
+      pushToast(t('ai.failedToast'), 'danger');
+    } finally {
+      abortRef.current = null;
+      setStreamingText('');
       setGenerating(false);
-    }, 450);
+    }
   };
 
   const stopGenerating = () => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
     }
+    setStreamingText('');
     setGenerating(false);
     pushToast(t('ai.stoppedToast'), 'info');
   };
@@ -129,7 +151,16 @@ export function NovaAiAssistantPage() {
                 {simState === 'unavailable' ? t('ai.unavailableBanner') : t('ai.errorBanner')}
               </span>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => setSimState('normal')}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setSimState('normal');
+                if (lastFailedPrompt) {
+                  void sendPrompt(lastFailedPrompt);
+                }
+              }}
+            >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t('ai.retry')}</span>
             </Button>
@@ -152,10 +183,19 @@ export function NovaAiAssistantPage() {
               >
                 {msg.aiGenerated && (
                   <div className="mb-1.5">
-                    <AiBadge />
+                    <AiBadge demoFallback={msg.isDemoFallback} />
                   </div>
                 )}
                 <p className="whitespace-pre-wrap">{msg.text}</p>
+
+                {msg.errorDetail && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-[var(--nv-on-surface-variant)]">
+                    <span>{t('ai.backendFallbackErrorNote', { detail: msg.errorDetail })}</span>
+                    <Link to="/settings/system-status" className="font-bold text-[var(--nv-primary)] underline">
+                      {t('ai.checkSystemStatus')}
+                    </Link>
+                  </div>
+                )}
 
                 {msg.proposal && (
                   <AiConfirmCard
@@ -177,15 +217,29 @@ export function NovaAiAssistantPage() {
           ))}
 
           {generating && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--nv-surface-low)] px-4 py-3 text-xs">
-              <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-[var(--nv-primary)]" />
-                <span className="font-semibold">{t('ai.generatingText')}</span>
+            <div className="space-y-2">
+              {streamingText && (
+                <div className="flex flex-col items-start">
+                  <div className="max-w-[88%] sm:max-w-[75%] rounded-2xl border border-[var(--nv-outline-variant)]/40 bg-[var(--nv-surface-low)] px-4 py-3 text-sm leading-relaxed text-[var(--nv-on-surface)]">
+                    <div className="mb-1.5">
+                      <AiBadge />
+                    </div>
+                    <p className="whitespace-pre-wrap">{streamingText}</p>
+                  </div>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--nv-surface-low)] px-4 py-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--nv-primary)]" />
+                  <span className="font-semibold">
+                    {streamingText ? t('ai.liveStreaming') : t('ai.generatingText')}
+                  </span>
+                </div>
+                <Button size="sm" variant="destructive" onClick={stopGenerating}>
+                  <Square className="h-3.5 w-3.5" />
+                  <span>{t('ai.stop')}</span>
+                </Button>
               </div>
-              <Button size="sm" variant="destructive" onClick={stopGenerating}>
-                <Square className="h-3.5 w-3.5" />
-                <span>{t('ai.stop')}</span>
-              </Button>
             </div>
           )}
         </div>

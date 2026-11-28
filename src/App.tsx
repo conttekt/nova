@@ -65,6 +65,7 @@ import {
   ProfileAccountSettingsPage,
   SettingsHomePage,
 } from '@/src/pages/settings/SettingsPages';
+import { SystemStatusPage } from '@/src/pages/settings/SystemStatusPage';
 import {
   LinkedDevicesPage,
   SecurityCenterPage,
@@ -160,9 +161,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated && isSupabaseConfigured) {
-      void novaService.hydrateFromSupabase();
-    }
+    let cancelled = false;
+    void (async () => {
+      const probe = await novaService.probeBackendReadiness();
+      if (!cancelled && probe.ready && isAuthenticated && isSupabaseConfigured) {
+        await novaService.hydrateFromSupabase();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthenticated]);
 
   return (
@@ -176,6 +184,7 @@ export default function App() {
           <Route path="/auth/otp" element={<OtpVerificationPage />} />
           <Route path="/auth/email" element={<EmailEntryPage />} />
           <Route path="/auth/email/verify" element={<EmailMagicLinkVerifyPage />} />
+          <Route path="/settings/system-status" element={<SystemStatusPage />} />
 
           <Route element={<RequireProfileStage />}>
             <Route path="/onboarding/profile" element={<ProfileSetupPage />} />

@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nova-ai-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-05-01",
+  "vars": {
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "ALLOWED_ORIGIN": "https://nova-chat.pages.dev,http://localhost:3000"
+  }
+}

@@ -31,9 +31,10 @@ import {
 } from '@/src/components/status/StatusComponents';
 import { statusCitySunsetImg, statusWorkspaceStudioImg } from '@/src/assets/images';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
-import { formatBytes, validateMediaFile } from '@/src/lib/media/mediaUtils';
+import { formatBytes, validateMediaFileWithBytes } from '@/src/lib/media/mediaUtils';
 import { novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
+import { useResolvedMediaUrl } from '@/src/hooks/useResolvedMediaUrl';
 import { useAppStore } from '@/src/store/useAppStore';
 
 export function StatusUpdatesPage() {
@@ -303,10 +304,10 @@ export function CreateStatusPage() {
     return t('status.kindVideo');
   };
 
-  const handleFilePick = (file: File | undefined) => {
+  const handleFilePick = async (file: File | undefined) => {
     if (!file) return;
     const cat = kind === 'video' ? 'video' : 'image';
-    const val = validateMediaFile(file, cat);
+    const val = await validateMediaFileWithBytes(file, cat);
     if (!val.ok) {
       const msg =
         val.errorCode === 'blocked_executable'
@@ -715,6 +716,7 @@ export function StatusViewersPage() {
   const [search, setSearch] = useState('');
 
   const status = db.statuses.find((s) => s.id === id) ?? db.statuses[0];
+  const resolvedMediaUrl = useResolvedMediaUrl(undefined, status?.mediaUrl);
   if (!status) {
     return (
       <AppShell hideBottomNav>
@@ -748,11 +750,11 @@ export function StatusViewersPage() {
       />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
         <div className="flex items-center gap-4 rounded-2xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-lowest)] p-4">
-          {status.mediaUrl ? (
-            status.kind === 'video' && (status.mediaUrl.startsWith('data:video/') || status.mediaUrl.startsWith('blob:') || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(status.mediaUrl)) ? (
-              <video src={status.mediaUrl} muted playsInline className="h-16 w-16 rounded-xl object-cover shrink-0 bg-black" />
+          {resolvedMediaUrl ? (
+            status.kind === 'video' && !/\.(jpe?g|png|webp|gif)(\?|$)/i.test(resolvedMediaUrl) ? (
+              <video src={resolvedMediaUrl} muted playsInline className="h-16 w-16 rounded-xl object-cover shrink-0 bg-black" />
             ) : (
-              <img src={status.mediaUrl} alt={status.caption || t('status.title')} className="h-16 w-16 rounded-xl object-cover shrink-0" />
+              <img src={resolvedMediaUrl} alt={status.caption || t('status.title')} className="h-16 w-16 rounded-xl object-cover shrink-0" />
             )
           ) : (
             <div className="flex h-16 w-16 items-center justify-center rounded-xl text-xs font-bold text-white shrink-0" style={{ backgroundColor: status.bgColor || '#1E40AF' }}>

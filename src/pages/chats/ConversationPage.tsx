@@ -32,7 +32,11 @@ import {
 } from '@/src/components/chat/MediaAndVoiceModals';
 import { AiBadge } from '@/src/components/ai/AiComponents';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
-import { validateMediaFile, type MediaCategory } from '@/src/lib/media/mediaUtils';
+import {
+  extensionForAudioMime,
+  validateMediaFileWithBytes,
+  type MediaCategory,
+} from '@/src/lib/media/mediaUtils';
 import { canPerformGroupAction, novaService } from '@/src/lib/services';
 import { useNovaDb } from '@/src/hooks/useNovaDb';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -79,10 +83,12 @@ export function ConversationViewContent({
   const [dragOver, setDragOver] = useState(false);
   const [selectedAiIds, setSelectedAiIds] = useState<string[]>([]);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
   const [aiOutput, setAiOutput] = useState<{
     summary?: string;
     translation?: string;
     suggestions: string[];
+    isDemoFallback?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -181,16 +187,16 @@ export function ConversationViewContent({
     });
   };
 
-  const handleFileCandidate = (
+  const handleFileCandidate = async (
     file: File,
     preferredCategory: Exclude<MediaCategory, 'avatar'>
   ) => {
-    const check = validateMediaFile(file, preferredCategory);
+    const check = await validateMediaFileWithBytes(file, preferredCategory);
     if (!check.ok) {
       const msg =
         check.errorCode === 'blocked_executable'
           ? t('chats.blockedExecutableError')
-          : check.errorCode === 'unsupported_type'
+          : check.errorCode === 'unsupported_type' || check.errorCode === 'mime_magic_mismatch'
           ? t('chats.unsupportedFileType')
           : check.errorCode === 'empty_file'
           ? t('chats.emptyFileError')
@@ -208,31 +214,54 @@ export function ConversationViewContent({
     });
   };
 
-  const triggerAiOnSelection = async () => {
+  const triggerAiOnSelection = async (explicitIds?: string[]) => {
+    const activeIds = explicitIds ?? selectedAiIds;
     const pool =
-      selectedAiIds.length > 0
-        ? messages.filter((m) => selectedAiIds.includes(m.id))
+      activeIds.length > 0
+        ? messages.filter((m) => activeIds.includes(m.id))
         : messages.slice(-3);
     setAiDrawerOpen(true);
-    const summaryRes = await novaService.askNovaAi({
-      prompt: 'Summarize selected messages',
-      selectedMessages: pool,
-      mode: 'summarize',
-    });
-    const transRes = await novaService.askNovaAi({
-      prompt: 'Translate selected messages',
-      selectedMessages: pool,
-      mode: 'translate',
-    });
-    setAiOutput({
-      summary: summaryRes.text,
-      translation: transRes.text,
-      suggestions: [
-        'Thanks for sharing — reviewed and looks solid!',
-        'جی بالکل، میں نے تفصیلات دیکھ لی ہیں۔ ابھی جواب دیتا ہوں۔',
-        'Can we confirm the Safety Number on our quick call?',
-      ],
-    });
+    setAiLoading(true);
+    try {
+      const [summaryRes, transRes, smartRes] = await Promise.all([
+        novaService.askNovaAi({
+          prompt: 'Summarize selected messages',
+          selectedMessages: pool,
+          mode: 'summarize',
+          targetConversationId: conversation.id,
+        }),
+        novaService.askNovaAi({
+          prompt: 'Translate selected messages',
+          selectedMessages: pool,
+          mode: 'translate',
+          targetConversationId: conversation.id,
+        }),
+        novaService.askNovaAi({
+          prompt: 'Suggest 3 short editable replies for the selected messages',
+          selectedMessages: pool,
+          mode: 'smart_reply',
+          targetConversationId: conversation.id,
+        }),
+      ]);
+      const suggestions =
+        smartRes.suggestions && smartRes.suggestions.length > 0
+          ? smartRes.suggestions
+          : [
+              'Thanks for sharing — reviewed and looks solid!',
+              'جی بالکل، میں نے تفصیلات دیکھ لی ہیں۔ ابھی جواب دیتا ہوں۔',
+              'Can we confirm the Safety Number on our quick call?',
+            ];
+      setAiOutput({
+        summary: summaryRes.text,
+        translation: transRes.text,
+        suggestions,
+        isDemoFallback: Boolean(
+          summaryRes.isDemoFallback || transRes.isDemoFallback || smartRes.isDemoFallback
+        ),
+      });
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const startCall = (kind: 'voice' | 'video') => {
@@ -303,7 +332,7 @@ export function ConversationViewContent({
         onVoiceCall={() => startCall('voice')}
         onVideoCall={() => startCall('video')}
         onSearch={() => navigate(`/chats/${conversation.id}/search`)}
-        onAskNova={triggerAiOnSelection}
+        onAskNova={() => void triggerAiOnSelection()}
         onInfo={() => {
           if (conversation.type === 'group') {
             navigate(`/groups/${conversation.id}/info`);
@@ -469,15 +498,15 @@ export function ConversationViewContent({
       </div>
 
       {/* AI Summary & Editable Smart Replies Drawer */}
-      {aiDrawerOpen && aiOutput && (
+      {aiDrawerOpen && (aiOutput || aiLoading) && (
         <div className="border-t border-[var(--nv-primary)]/40 bg-[var(--nv-surface-lowest)] p-4 shadow-lg">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--nv-tertiary)]" />
               <span className="text-xs font-bold text-[var(--nv-on-surface)]">
                 {t('ai.onlySelectedNotice')}
               </span>
-              <AiBadge />
+              <AiBadge demoFallback={aiOutput?.isDemoFallback} />
             </div>
             <button
               type="button"
@@ -488,36 +517,46 @@ export function ConversationViewContent({
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="mt-2 grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl bg-[var(--nv-surface-low)] p-3 text-xs whitespace-pre-wrap text-[var(--nv-on-surface)]">
-              <p className="mb-1 font-bold text-[var(--nv-primary)]">{t('chats.threadSummary')}</p>
-              {aiOutput.summary}
-            </div>
-            <div className="rounded-xl bg-[var(--nv-surface-low)] p-3 text-xs whitespace-pre-wrap text-[var(--nv-on-surface)]">
-              <p className="mb-1 font-bold text-[var(--nv-primary)]">{t('ai.translateUrEn')}</p>
-              {aiOutput.translation}
-            </div>
-          </div>
-          <div className="mt-3">
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--nv-on-surface-variant)]">
-              {t('ai.smartReplies')} ({t('chats.tapToEditComposer')})
+          {aiLoading && !aiOutput ? (
+            <p className="mt-3 text-xs font-medium text-[var(--nv-on-surface-variant)]">
+              {t('ai.generatingText')}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {aiOutput.suggestions.map((sug, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    setDraft(sug);
-                    setAiDrawerOpen(false);
-                  }}
-                  className="min-h-[40px] rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 py-1.5 text-xs font-medium text-[var(--nv-on-surface)] hover:border-[var(--nv-primary)] cursor-pointer"
-                >
-                  {sug}
-                </button>
-              ))}
-            </div>
-          </div>
+          ) : (
+            aiOutput && (
+              <>
+                <div className="mt-2 grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl bg-[var(--nv-surface-low)] p-3 text-xs whitespace-pre-wrap text-[var(--nv-on-surface)]">
+                    <p className="mb-1 font-bold text-[var(--nv-primary)]">{t('chats.threadSummary')}</p>
+                    {aiOutput.summary}
+                  </div>
+                  <div className="rounded-xl bg-[var(--nv-surface-low)] p-3 text-xs whitespace-pre-wrap text-[var(--nv-on-surface)]">
+                    <p className="mb-1 font-bold text-[var(--nv-primary)]">{t('ai.translateUrEn')}</p>
+                    {aiOutput.translation}
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--nv-on-surface-variant)]">
+                    {t('ai.smartReplies')} ({t('chats.tapToEditComposer')})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {aiOutput.suggestions.map((sug, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setDraft(sug);
+                          setAiDrawerOpen(false);
+                        }}
+                        className="min-h-[40px] rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-3 py-1.5 text-xs font-medium text-[var(--nv-on-surface)] hover:border-[var(--nv-primary)] cursor-pointer"
+                      >
+                        {sug}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )
+          )}
         </div>
       )}
 
@@ -536,16 +575,20 @@ export function ConversationViewContent({
             simulateFail: true,
           })
         }
-        onSendVoiceBlob={(blob, durationSec) => {
-          void novaService.sendEncryptedMediaMessage({
+        onSendVoiceBlob={async (blob, durationSec) => {
+          const ext = extensionForAudioMime(blob.type);
+          const res = await novaService.sendEncryptedMediaMessage({
             conversationId: conversation.id,
             file: blob,
-            fileName: `voice-${Date.now()}.webm`,
+            fileName: `voice-${Date.now()}.${ext}`,
             mimeType: blob.type || 'audio/webm',
             category: 'voice',
             durationSec,
             simulateFail: offline,
           });
+          if (!res.ok) {
+            pushToast(res.errorMessage || t('chats.uploadFailedToast'), 'danger');
+          }
         }}
         mentionCandidates={groupMemberProfiles}
         replyingTo={replyingTo}
@@ -578,7 +621,7 @@ export function ConversationViewContent({
           if (!res.ok && res.errorCode === 'upload_cancelled') {
             pushToast(t('chats.uploadCancelledToast'), 'info');
           } else if (!res.ok) {
-            pushToast(t('chats.uploadFailedToast'), 'danger');
+            pushToast(res.errorMessage || t('chats.uploadFailedToast'), 'danger');
           }
         }}
       />
@@ -742,9 +785,10 @@ export function ConversationViewContent({
           setActionMsg(null);
         }}
         onAskNova={() => {
-          if (actionMsg) setSelectedAiIds([actionMsg.id]);
+          const nextId = actionMsg?.id;
+          if (nextId) setSelectedAiIds([nextId]);
           setActionMsg(null);
-          void triggerAiOnSelection();
+          void triggerAiOnSelection(nextId ? [nextId] : undefined);
         }}
       />
 
@@ -822,9 +866,13 @@ export function ConversationViewContent({
                       conversationId: c.id,
                       text: forwardMsg.text,
                       kind: forwardMsg.kind === 'system' ? 'text' : forwardMsg.kind,
+                      mediaId: forwardMsg.mediaId,
                       mediaUrl: forwardMsg.mediaUrl,
+                      thumbnailUrl: forwardMsg.thumbnailUrl,
+                      mediaMime: forwardMsg.mediaMime,
                       mediaName: forwardMsg.mediaName,
                       mediaSize: forwardMsg.mediaSize,
+                      durationSec: forwardMsg.durationSec,
                       forwarded: true,
                     });
                     pushToast(t('chats.forwardedToToast', { title: c.title }), 'success');

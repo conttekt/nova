@@ -175,6 +175,8 @@
     "attachFile": "Attach file",
     "attachHeader": "Attach File",
     "attachDemoHeader": "Attach File (Demo)",
+    "mediaDemoEncryptionNote": "Demo encryption: files are protected in storage but keys are not yet end-to-end protected.",
+    "mediaE2eeNote": "End-to-end encrypted media: AES-256-GCM keys are wrapped per recipient device.",
     "photoMedia": "Photo / Media",
     "documentItem": "Document Attachment",
     "encryptedDocItem": "Encrypted Document",
@@ -391,7 +393,16 @@
     "deletedGroupToast": "Group deleted",
     "addByPhoneOrUsernameTitle": "Add by Phone or Username",
     "userNotOnNovaInvite": "Not on NOVA Chat yet — share the group invite link instead.",
-    "inviteByLinkBtn": "Copy Group Invite Link"
+    "inviteByLinkBtn": "Copy Group Invite Link",
+    "voiceUnavailable": "Voice clip audio is unavailable or could not be loaded.",
+    "voiceCodecError": "This browser cannot play this audio format.",
+    "voiceMicDenied": "Microphone access was denied. Allow mic access in browser settings or send a demo voice clip.",
+    "voiceMicMissing": "No microphone was detected on this device. Connect a mic or send a demo voice clip.",
+    "voiceMicUnsupported": "In-browser audio recording is not supported here. You can still send a demo voice clip.",
+    "retryMic": "Retry Mic",
+    "sendDemoClip": "Send Demo Clip",
+    "lookupFailedToast": "Lookup failed. Please check your connection or backend status.",
+    "technicalDetail": "Technical detail"
   },
   "status": {
     "title": "NOVA Status",
@@ -562,7 +573,11 @@
     "presetDraft": "Draft a reply to send to Elena",
     "presetTranslate": "Translate last message into Urdu",
     "presetSummarize": "Summarize selected messages",
-    "presetPrivacy": "Prepare a privacy change for Read Receipts"
+    "presetPrivacy": "Prepare a privacy change for Read Receipts",
+    "demoFallbackBadge": "Demo AI - connect backend for real answers",
+    "backendFallbackErrorNote": "Live AI backend unavailable ({{detail}}). Demo AI responded instead.",
+    "checkSystemStatus": "Check System Status",
+    "liveStreaming": "Streaming live response..."
   },
   "settings": {
     "title": "Settings",
@@ -686,7 +701,26 @@
     "setNewPinTitle": "Set New 6-Digit PIN",
     "pinPlaceholder": "6-digit PIN",
     "savePin": "Save PIN",
-    "pinUpdatedToast": "Two-step PIN updated"
+    "pinUpdatedToast": "Two-step PIN updated",
+    "backendFallbackBanner": "Backend schema/RPCs not ready — using offline Demo fallback.",
+    "systemStatusTitle": "System Status",
+    "systemStatusDesc": "Live checks for Supabase tables, RPCs, storage buckets, Realtime & AI Worker",
+    "rerunDiagnostics": "Re-run Diagnostics",
+    "checkingDiagnostics": "Checking...",
+    "diagPass": "Pass",
+    "diagWarn": "Warning",
+    "diagFail": "Fail",
+    "diagSupabaseLabel": "Supabase Backend",
+    "diagAiLabel": "NOVA AI Worker",
+    "diagModeLabel": "Active Mode",
+    "diagReady": "Connected",
+    "diagFallback": "Demo Fallback Active",
+    "diagOfflineDemo": "Offline Demo",
+    "diagHealthy": "Reachable",
+    "diagUnavailable": "Unavailable (Demo AI)",
+    "diagLastChecked": "Last checked:",
+    "diagCopyHint": "Copy fix hint",
+    "diagHintCopied": "Fix instructions copied"
   },
   "admin": {
     "wordmark": "NOVA Admin",
