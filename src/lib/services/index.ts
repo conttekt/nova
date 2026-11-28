@@ -126,6 +126,31 @@ export class NovaDataStore {
       if (added) {
         localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(parsed));
       }
+      if (localStorage.getItem('nova_seed_v2') !== '1') {
+        let updatedSeed = false;
+        for (const conv of fresh.conversations) {
+          if (!parsed.conversations.some((c) => c.id === conv.id)) {
+            parsed.conversations.push(conv);
+            updatedSeed = true;
+          }
+        }
+        for (const msg of fresh.messages) {
+          if (!parsed.messages.some((m) => m.id === msg.id)) {
+            parsed.messages.push(msg);
+            updatedSeed = true;
+          }
+        }
+        for (const call of fresh.calls) {
+          if (!parsed.calls.some((c) => c.id === call.id)) {
+            parsed.calls.push(call);
+            updatedSeed = true;
+          }
+        }
+        localStorage.setItem('nova_seed_v2', '1');
+        if (updatedSeed) {
+          localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(parsed));
+        }
+      }
       return parsed;
     } catch {
       return createInitialDatabase();
@@ -216,8 +241,11 @@ export class NovaDataStore {
     this.authSvc.verifyPhoneOtp(...args);
   sendEmailMagicLink = (...args: Parameters<typeof this.authSvc.sendEmailMagicLink>) =>
     this.authSvc.sendEmailMagicLink(...args);
+  verifyEmailOtp = (...args: Parameters<typeof this.authSvc.verifyEmailOtp>) =>
+    this.authSvc.verifyEmailOtp(...args);
   verifyEmailMagicLink = (...args: Parameters<typeof this.authSvc.verifyEmailMagicLink>) =>
     this.authSvc.verifyEmailMagicLink(...args);
+  signOutFromBackend = () => this.authSvc.signOutFromBackend();
 
   // ===== Profiles & Discovery =====
   checkUsernameAvailability = (

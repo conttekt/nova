@@ -215,9 +215,13 @@ export function PhoneRegistrationPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setPendingPhone = useAppStore((s) => s.setPendingPhone);
+  const backendFallbackActive = useAppStore((s) => s.backendFallbackActive);
+  const setBackendFallback = useAppStore((s) => s.setBackendFallback);
+  const pushToast = useAppStore((s) => s.pushToast);
   const [countryCode, setCountryCode] = useState('+92');
   const [phone, setPhone] = useState(FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? '300 5550199' : '');
   const [error, setError] = useState<string | null>(null);
+  const [providerNotConfigured, setProviderNotConfigured] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -225,18 +229,31 @@ export function PhoneRegistrationPage() {
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 7) {
       setError(t('auth.phoneInvalid'));
+      setProviderNotConfigured(false);
       return;
     }
     setError(null);
+    setProviderNotConfigured(false);
     setLoading(true);
     const full = `${countryCode} ${phone.trim()}`;
     const res = await novaService.sendPhoneOtp(full);
     setLoading(false);
     if (!res.ok) {
       setError(res.error || t('auth.phoneSendError'));
+      setProviderNotConfigured(Boolean(res.providerUnconfigured) || !backendFallbackActive);
       return;
     }
     setPendingPhone(full);
+    navigate('/auth/otp');
+  };
+
+  const handleContinueDemoMode = async () => {
+    const digits = phone.replace(/\D/g, '');
+    const full = `${countryCode} ${(digits.length >= 7 ? phone.trim() : '300 5550199')}`;
+    setBackendFallback(true, error || 'Phone SMS provider not configured on server');
+    await novaService.sendPhoneOtp(full);
+    setPendingPhone(full);
+    pushToast(t('welcome.enteredDemoToast'), 'info');
     navigate('/auth/otp');
   };
 
@@ -249,6 +266,30 @@ export function PhoneRegistrationPage() {
         <h1 className="text-2xl font-bold text-[var(--nv-on-surface)]">{t('auth.phoneTitle')}</h1>
         <p className="mt-1.5 text-sm text-[var(--nv-on-surface-variant)]">{t('auth.phoneSubtitle')}</p>
 
+        {providerNotConfigured && (
+          <div
+            role="alert"
+            className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/12 p-3.5 text-xs space-y-2.5"
+          >
+            <p className="font-bold text-[var(--nv-on-surface)]">
+              {t('auth.phoneNotConfiguredBanner')}
+            </p>
+            {error && (
+              <p className="font-mono-code text-[11px] text-[var(--nv-danger)] break-words">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => navigate('/auth/email')}>
+                {t('auth.useEmailInstead')}
+              </Button>
+              <Button size="sm" onClick={handleContinueDemoMode}>
+                {t('auth.continueDemoMode')}
+              </Button>
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <PhoneInput
             label={t('auth.phoneLabel')}
@@ -256,7 +297,7 @@ export function PhoneRegistrationPage() {
             onCountryCodeChange={setCountryCode}
             phone={phone}
             onPhoneChange={setPhone}
-            error={error}
+            error={providerNotConfigured ? null : error}
           />
           <Button type="submit" disabled={loading} className="w-full">
             <span>{loading ? t('auth.sending') : t('auth.sendOtp')}</span>
@@ -279,11 +320,18 @@ export function OtpVerificationPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pendingPhone = useAppStore((s) => s.pendingPhone);
+  const backendFallbackActive = useAppStore((s) => s.backendFallbackActive);
   const completeAuth = useAppStore((s) => s.completeAuth);
-  const [code, setCode] = useState(FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? '123456' : '');
+  const pushToast = useAppStore((s) => s.pushToast);
+  const [code, setCode] = useState('');
   const [timer, setTimer] = useState(30);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const showDemoCodeHint =
+    FEATURE_FLAGS.FORCE_LOCAL_DEMO_BACKEND ||
+    backendFallbackActive ||
+    FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS;
 
   useEffect(() => {
     if (timer <= 0) return;
@@ -313,20 +361,37 @@ export function OtpVerificationPage() {
         </div>
         <h1 className="text-2xl font-bold text-[var(--nv-on-surface)]">{t('auth.otpTitle')}</h1>
         <p className="mt-1.5 text-sm text-[var(--nv-on-surface-variant)]">
-          {t('auth.otpSubtitle')} <bdi dir="ltr" className="font-mono-code font-bold">{pendingPhone}</bdi>
+          {t('auth.otpSubtitle')} <bdi dir="ltr" className="font-mono-code font-bold">{pendingPhone || '+92 300 5550199'}</bdi>
         </p>
-        {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && (
-          <p className="mt-2 rounded-xl bg-[var(--nv-surface-low)] px-3 py-2 text-xs text-[var(--nv-on-surface-variant)]">
-            {t('auth.otpHint')}
-          </p>
+        {showDemoCodeHint && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 py-2 text-xs font-semibold text-[var(--nv-on-surface)]">
+            <span>{t('auth.demoUseCodeHint')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setCode('123456');
+                setError(null);
+              }}
+              className="font-mono-code font-bold text-[var(--nv-primary)] hover:underline cursor-pointer"
+            >
+              123456
+            </button>
+          </div>
         )}
 
         <form onSubmit={handleVerify} className="mt-6 space-y-5">
-          <OtpInput value={code} onChange={setCode} error={error} />
-          <Button type="submit" disabled={loading} className="w-full">
+          <OtpInput
+            value={code}
+            onChange={(val) => {
+              setCode(val);
+              if (error) setError(null);
+            }}
+            error={error}
+          />
+          <Button type="submit" disabled={loading || code.length < 6} className="w-full">
             <span>{loading ? t('auth.verifying') : t('auth.verify')}</span>
           </Button>
-          <div className="text-center text-xs text-[var(--nv-on-surface-variant)]">
+          <div className="flex flex-col items-center gap-2 text-center text-xs text-[var(--nv-on-surface-variant)]">
             {timer > 0 ? (
               <span>
                 {t('auth.resendIn')} <bdi dir="ltr" className="font-mono-code font-bold">{timer}s</bdi>
@@ -334,15 +399,24 @@ export function OtpVerificationPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setTimer(30);
-                  void novaService.sendPhoneOtp(pendingPhone);
+                  const res = await novaService.sendPhoneOtp(pendingPhone);
+                  if (res.ok) pushToast(t('auth.otpResentToast'), 'info');
+                  else setError(res.error || t('auth.phoneSendError'));
                 }}
                 className="font-bold text-[var(--nv-primary)] hover:underline cursor-pointer"
               >
                 {t('auth.resendNow')}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => navigate('/auth/email')}
+              className="font-semibold text-[var(--nv-on-surface-variant)] hover:text-[var(--nv-primary)] hover:underline cursor-pointer"
+            >
+              {t('auth.useEmailInstead')}
+            </button>
           </div>
         </form>
       </div>
@@ -358,6 +432,7 @@ export function EmailEntryPage() {
     FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sara.khan@nova-mail.example' : ''
   );
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -366,7 +441,9 @@ export function EmailEntryPage() {
       return;
     }
     setError(null);
+    setLoading(true);
     const res = await novaService.sendEmailMagicLink(email.trim());
+    setLoading(false);
     if (!res.ok) {
       setError(res.error || t('auth.emailInvalid'));
       return;
@@ -393,8 +470,8 @@ export function EmailEntryPage() {
             onChange={(e) => setEmail(e.target.value)}
             error={error}
           />
-          <Button type="submit" className="w-full">
-            <span>{t('auth.sendMagicLink')}</span>
+          <Button type="submit" disabled={loading} className="w-full">
+            <span>{loading ? t('auth.sending') : t('auth.sendMagicLink')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Button>
           <Button variant="ghost" className="w-full" onClick={() => navigate('/auth/phone')}>
@@ -410,12 +487,46 @@ export function EmailMagicLinkVerifyPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pendingEmail = useAppStore((s) => s.pendingEmail);
+  const backendFallbackActive = useAppStore((s) => s.backendFallbackActive);
   const completeAuth = useAppStore((s) => s.completeAuth);
   const pushToast = useAppStore((s) => s.pushToast);
 
-  const handleConfirm = async () => {
-    const res = await novaService.verifyEmailMagicLink(pendingEmail);
+  const [code, setCode] = useState('');
+  const [timer, setTimer] = useState(30);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const showDemoCodeHint =
+    FEATURE_FLAGS.FORCE_LOCAL_DEMO_BACKEND ||
+    backendFallbackActive ||
+    FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS;
+
+  useEffect(() => {
+    if (timer <= 0) return;
+    const id = window.setInterval(() => setTimer((v) => v - 1), 1000);
+    return () => window.clearInterval(id);
+  }, [timer]);
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const res = await novaService.verifyEmailOtp(pendingEmail, code);
+    setLoading(false);
     if (!res.ok) {
+      setError(res.error || t('auth.otpFailed'));
+      return;
+    }
+    setError(null);
+    completeAuth({ hasProfile: false, newDeviceConfirmed: true });
+    navigate('/onboarding/profile');
+  };
+
+  const handleConfirmLink = async () => {
+    setLoading(true);
+    const res = await novaService.verifyEmailMagicLink(pendingEmail);
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.error || t('auth.otpFailed'));
       pushToast(res.error || t('auth.otpFailed'), 'danger');
       return;
     }
@@ -433,14 +544,74 @@ export function EmailMagicLinkVerifyPage() {
         <p className="mt-2 text-sm text-[var(--nv-on-surface-variant)]">
           {t('auth.emailVerifySubtitle')}{' '}
           <bdi dir="ltr" className="font-mono-code font-bold text-[var(--nv-on-surface)]">
-            {pendingEmail}
+            {pendingEmail || 'sara.khan@nova-mail.example'}
           </bdi>
         </p>
-        <div className="mt-6 space-y-2.5">
-          <Button className="w-full" onClick={handleConfirm}>
-            {FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? t('auth.confirmMagicLinkDemo') : t('auth.confirmMagicLink')}
+
+        {showDemoCodeHint && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 py-2 text-xs font-semibold text-[var(--nv-on-surface)]">
+            <span>{t('auth.demoUseCodeHint')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setCode('123456');
+                setError(null);
+              }}
+              className="font-mono-code font-bold text-[var(--nv-primary)] hover:underline cursor-pointer"
+            >
+              123456
+            </button>
+          </div>
+        )}
+
+        <form onSubmit={handleVerifyCode} className="mt-5 space-y-4">
+          <OtpInput
+            value={code}
+            onChange={(val) => {
+              setCode(val);
+              if (error) setError(null);
+            }}
+            error={error}
+          />
+          <Button type="submit" disabled={loading || code.length < 6} className="w-full">
+            <span>{loading ? t('auth.verifying') : t('auth.verify')}</span>
           </Button>
-          <Button variant="secondary" className="w-full" onClick={() => navigate('/auth/email')}>
+        </form>
+
+        <div className="mt-4 space-y-2">
+          <Button variant="secondary" className="w-full" disabled={loading} onClick={handleConfirmLink}>
+            {showDemoCodeHint ? t('auth.confirmMagicLinkDemo') : t('auth.confirmMagicLink')}
+          </Button>
+
+          <div className="flex items-center justify-between pt-1 text-xs text-[var(--nv-on-surface-variant)]">
+            {timer > 0 ? (
+              <span>
+                {t('auth.resendIn')} <bdi dir="ltr" className="font-mono-code font-bold">{timer}s</bdi>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  setTimer(30);
+                  const res = await novaService.sendEmailMagicLink(pendingEmail);
+                  if (res.ok) pushToast(t('auth.otpResentToast'), 'info');
+                  else setError(res.error || t('auth.emailInvalid'));
+                }}
+                className="font-bold text-[var(--nv-primary)] hover:underline cursor-pointer"
+              >
+                {t('auth.resendNow')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate('/auth/phone')}
+              className="font-semibold text-[var(--nv-primary)] hover:underline cursor-pointer"
+            >
+              {t('auth.usePhoneInstead')}
+            </button>
+          </div>
+
+          <Button variant="ghost" className="w-full" onClick={() => navigate('/auth/email')}>
             {t('auth.changeEmail')}
           </Button>
         </div>
@@ -449,10 +620,21 @@ export function EmailMagicLinkVerifyPage() {
   );
 }
 
+function buildFallbackUsername(displayName: string): string {
+  const slug = displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 22);
+  const base = slug.length >= 3 ? slug : 'nova_user';
+  return `${base}_${Math.floor(100 + Math.random() * 899)}`;
+}
+
 export function ProfileSetupPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const db = useNovaDb();
+  const completeProfileSetup = useAppStore((s) => s.completeProfileSetup);
   const pushToast = useAppStore((s) => s.pushToast);
 
   const [displayName, setDisplayName] = useState(
@@ -462,23 +644,30 @@ export function ProfileSetupPage() {
     db.me.username || (FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS ? 'sara_khan' : '')
   );
   const [about, setAbout] = useState(db.me.about || '');
-  const [avatarColor, setAvatarColor] = useState(db.me.avatarColor || '#1E40AF');
+  const [avatarColor, setAvatarColor] = useState(db.me.avatarColor || '#128C7E');
   const [cropFile, setCropFile] = useState<File | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
-  const check = novaService.checkUsernameAvailability(username);
-  const colors = ['#1E40AF', '#0F766E', '#4338CA', '#B45309', '#BE123C'];
+  const effectiveUsername =
+    username.trim() || (displayName.trim() ? buildFallbackUsername(displayName.trim()) : '');
+  const check = novaService.checkUsernameAvailability(effectiveUsername);
+  const colors = ['#128C7E', '#1E40AF', '#0F766E', '#4338CA', '#B45309'];
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!displayName.trim() || !check.valid || !check.available) return;
+    if (!displayName.trim()) return;
+    let finalUsername = effectiveUsername.toLowerCase();
+    if (!check.valid || !check.available) {
+      finalUsername = buildFallbackUsername(displayName.trim());
+    }
     novaService.updateMyProfile({
       displayName: displayName.trim(),
-      username: username.trim().toLowerCase(),
-      about: about.trim(),
+      username: finalUsername,
+      about: about.trim() || 'Hey there! I am using NOVA Chat.',
       avatarColor,
     });
-    navigate('/onboarding/permissions');
+    completeProfileSetup();
+    navigate('/chats');
   };
 
   return (
@@ -493,9 +682,9 @@ export function ProfileSetupPage() {
             <div className="mt-5 flex justify-center">
               <Avatar name={displayName || 'N'} color={avatarColor} imageUrl={db.me.avatarUrl} size="xl" />
             </div>
-            <p className="mt-3 text-sm font-bold text-[var(--nv-on-surface)]">{displayName}</p>
+            <p className="mt-3 text-sm font-bold text-[var(--nv-on-surface)]">{displayName || 'NOVA User'}</p>
             <bdi dir="ltr" className="text-xs font-mono-code text-[var(--nv-on-surface-variant)]">
-              @{username}
+              @{effectiveUsername || 'nova_user'}
             </bdi>
 
             <input
@@ -575,6 +764,7 @@ export function ProfileSetupPage() {
             label={t('auth.displayName')}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="Sara Khan"
             required
           />
 
@@ -583,10 +773,11 @@ export function ProfileSetupPage() {
             dir="ltr"
             value={username}
             onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())}
+            placeholder="sara_khan"
             error={
-              !check.valid
+              username.trim().length > 0 && !check.valid
                 ? t('auth.usernameHint')
-                : !check.available
+                : username.trim().length > 0 && !check.available
                 ? t('auth.usernameTaken')
                 : null
             }
@@ -606,7 +797,7 @@ export function ProfileSetupPage() {
             />
           </label>
 
-          <Button type="submit" disabled={!check.valid || !check.available} className="w-full">
+          <Button type="submit" disabled={!displayName.trim()} className="w-full">
             <span>{t('auth.completeSetup')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Button>
@@ -740,6 +931,7 @@ export function NewDeviceConfirmationPage() {
             variant="secondary"
             className="w-full"
             onClick={() => {
+              void novaService.signOutFromBackend();
               signOut();
               navigate('/welcome');
             }}

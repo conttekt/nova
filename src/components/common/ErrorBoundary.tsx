@@ -43,10 +43,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               <button
                 type="button"
-                onClick={() => this.setState({ hasError: false, message: '' })}
+                onClick={() => window.location.reload()}
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--nv-primary-container)] px-5 text-sm font-semibold text-white cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" />
+                <span>{i18n.t('states.reloadApp')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false, message: '' })}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--nv-outline-variant)] bg-[var(--nv-surface-low)] px-5 text-sm font-semibold text-[var(--nv-on-surface)] cursor-pointer"
+              >
                 <span>{i18n.t('states.retry')}</span>
               </button>
               <button

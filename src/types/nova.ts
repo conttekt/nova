@@ -1,5 +1,8 @@
 export type LanguageCode = 'en' | 'ur';
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type AccentTheme = 'green' | 'blue';
+export type ChatWallpaper = 'default' | 'subtle' | 'solid' | 'mint';
+export type ChatFontSize = 'sm' | 'md' | 'lg';
 
 export type UserAccountStatus = 'active' | 'flagged' | 'suspended' | 'banned' | 'deleted';
 
@@ -55,6 +58,8 @@ export type MessageKind =
   | 'video'
   | 'document'
   | 'voice'
+  | 'audio'
+  | 'poll'
   | 'location'
   | 'contact'
   | 'system';
@@ -148,6 +153,12 @@ export interface Message {
   uploadCancelled?: boolean;
   location?: { lat: number; lng: number; label: string };
   contactCard?: { userId?: string; displayName: string; username?: string; phone?: string };
+  poll?: {
+    question: string;
+    options: Array<{ id: string; text: string; voterIds: string[] }>;
+    allowMultiple?: boolean;
+  };
+  mentions?: string[];
   replyToId?: string;
   replyPreview?: { senderName: string; text: string };
   forwarded?: boolean;
@@ -185,6 +196,8 @@ export interface Conversation {
   pinnedMessageId?: string | null;
   pinned: boolean;
   archived: boolean;
+  isFavourite?: boolean;
+  disappearingSeconds?: number | null;
   mutedUntil?: string | null;
   unreadCount: number;
   lastMessageText: string;

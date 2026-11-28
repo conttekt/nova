@@ -14,7 +14,7 @@ import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
 import { ToastViewport } from '@/src/components/common/StatesAndModals';
 import { FEATURE_FLAGS } from '@/src/lib/flags';
 import { novaService } from '@/src/lib/services';
-import { isSupabaseConfigured } from '@/src/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/src/lib/supabase';
 import { useAppStore } from '@/src/store/useAppStore';
 import {
   EmailEntryPage,
@@ -123,6 +123,17 @@ function RequireProfileStage() {
   return <Outlet />;
 }
 
+function RedirectIfAuthenticated() {
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const hasProfile = useAppStore((s) => s.hasProfile);
+  const newDeviceConfirmed = useAppStore((s) => s.newDeviceConfirmed);
+
+  if (isAuthenticated && hasProfile && newDeviceConfirmed) {
+    return <Navigate to="/chats" replace />;
+  }
+  return <Outlet />;
+}
+
 function RequireAdminAuth() {
   const adminUser = useAppStore((s) => s.adminUser);
   const adminMfaVerified = useAppStore((s) => s.adminMfaVerified);
@@ -173,17 +184,45 @@ export default function App() {
     };
   }, [isAuthenticated]);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        const state = useAppStore.getState();
+        if (!state.isAuthenticated) {
+          state.completeAuth({
+            userId: session.user.id,
+            hasProfile: state.hasProfile,
+            newDeviceConfirmed: true,
+          });
+        }
+        void novaService.hydrateFromSupabase(true);
+      } else if (event === 'SIGNED_OUT') {
+        const state = useAppStore.getState();
+        if (state.isAuthenticated && !state.backendFallbackActive) {
+          state.signOut();
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ErrorBoundary>
           <Routes>
           {/* Public Auth & Onboarding Routes */}
-          <Route path="/welcome" element={<WelcomePage />} />
-          <Route path="/auth/phone" element={<PhoneRegistrationPage />} />
-          <Route path="/auth/otp" element={<OtpVerificationPage />} />
-          <Route path="/auth/email" element={<EmailEntryPage />} />
-          <Route path="/auth/email/verify" element={<EmailMagicLinkVerifyPage />} />
+          <Route element={<RedirectIfAuthenticated />}>
+            <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/auth/phone" element={<PhoneRegistrationPage />} />
+            <Route path="/auth/otp" element={<OtpVerificationPage />} />
+            <Route path="/auth/email" element={<EmailEntryPage />} />
+            <Route path="/auth/email/verify" element={<EmailMagicLinkVerifyPage />} />
+          </Route>
+          <Route path="/system-status" element={<SystemStatusPage />} />
           <Route path="/settings/system-status" element={<SystemStatusPage />} />
 
           <Route element={<RequireProfileStage />}>

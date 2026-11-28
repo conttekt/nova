@@ -404,11 +404,25 @@ export function createAuthAndSyncService(ctx: StoreContext) {
       });
     },
 
-    async sendPhoneOtp(phone: string): Promise<{ ok: boolean; error?: string }> {
+    async sendPhoneOtp(
+      phone: string
+    ): Promise<{ ok: boolean; error?: string; providerUnconfigured?: boolean }> {
       const { configured, client } = ctx.getSupabaseClient();
       if (configured && client) {
-        const { error } = await client.auth.signInWithOtp({ phone });
-        if (error) return { ok: false, error: error.message };
+        try {
+          const { error } = await client.auth.signInWithOtp({ phone });
+          if (error) {
+            const msg = error.message || 'Unable to send phone OTP.';
+            const providerUnconfigured =
+              /unsupported phone provider|phone provider|sms|twilio|provider is not enabled|not supported/i.test(
+                msg
+              );
+            return { ok: false, error: msg, providerUnconfigured };
+          }
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          return { ok: false, error: msg, providerUnconfigured: /phone|sms|provider/i.test(msg) };
+        }
       }
       ctx.getDb().me.phone = phone;
       ctx.persist();
@@ -416,8 +430,9 @@ export function createAuthAndSyncService(ctx: StoreContext) {
     },
 
     async verifyPhoneOtp(phone: string, code: string): Promise<{ ok: boolean; error?: string }> {
-      if (FEATURE_FLAGS.SHOW_DEMO_SHORTCUTS && code === '000000') {
-        return { ok: false, error: 'Invalid verification code.' };
+      const cleanCode = code.trim();
+      if (!/^\d{6}$/.test(cleanCode)) {
+        return { ok: false, error: 'Please enter a 6-digit verification code.' };
       }
       const parsed = normalizeE164Phone('', phone);
       const canonicalPhone = parsed.valid ? parsed.e164 : phone;
@@ -427,7 +442,7 @@ export function createAuthAndSyncService(ctx: StoreContext) {
       if (configured && client) {
         const { error } = await client.auth.verifyOtp({
           phone: canonicalPhone,
-          token: code,
+          token: cleanCode,
           type: 'sms',
         });
         if (error) return { ok: false, error: error.message };
@@ -442,10 +457,13 @@ export function createAuthAndSyncService(ctx: StoreContext) {
             })
             .eq('id', userData.user.id);
         }
+      } else if (cleanCode !== '123456') {
+        return {
+          ok: false,
+          error: 'Invalid verification code. Use 123456 in demo mode.',
+        };
       }
-      if (code.trim().length !== 6) {
-        return { ok: false, error: 'Please enter a 6-digit code.' };
-      }
+
       const db = ctx.getDb();
       db.me.phone = canonicalPhone;
       db.me.phoneVerified = true;
@@ -456,10 +474,43 @@ export function createAuthAndSyncService(ctx: StoreContext) {
     async sendEmailMagicLink(email: string): Promise<{ ok: boolean; error?: string }> {
       const { configured, client } = ctx.getSupabaseClient();
       if (configured && client) {
-        const { error } = await client.auth.signInWithOtp({ email });
+        const redirectTo =
+          typeof window !== 'undefined' ? `${window.location.origin}/chats` : undefined;
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+        });
         if (error) return { ok: false, error: error.message };
       }
       ctx.getDb().me.email = email;
+      ctx.persist();
+      return { ok: true };
+    },
+
+    async verifyEmailOtp(email: string, code: string): Promise<{ ok: boolean; error?: string }> {
+      const cleanCode = code.trim();
+      if (!/^\d{6}$/.test(cleanCode)) {
+        return { ok: false, error: 'Please enter a 6-digit verification code.' };
+      }
+      const { configured, client } = ctx.getSupabaseClient();
+      if (configured && client) {
+        const { error } = await client.auth.verifyOtp({
+          email,
+          token: cleanCode,
+          type: 'email',
+        });
+        if (error) return { ok: false, error: error.message };
+        await hydrateFromSupabase(true);
+      } else if (cleanCode !== '123456') {
+        return {
+          ok: false,
+          error: 'Invalid verification code. Use 123456 in demo mode.',
+        };
+      }
+
+      const db = ctx.getDb();
+      db.me.email = email;
+      db.me.emailVerified = true;
       ctx.persist();
       return { ok: true };
     },
@@ -471,7 +522,8 @@ export function createAuthAndSyncService(ctx: StoreContext) {
         if (!data.session) {
           return {
             ok: false,
-            error: 'Confirm the magic link in your email inbox before continuing.',
+            error:
+              'Click the magic link in your email inbox or enter the 6-digit code above.',
           };
         }
         await hydrateFromSupabase(true);
@@ -481,6 +533,14 @@ export function createAuthAndSyncService(ctx: StoreContext) {
       db.me.emailVerified = true;
       ctx.persist();
       return { ok: true };
+    },
+
+    async signOutFromBackend(): Promise<void> {
+      const { configured, client } = ctx.getRawSupabaseClient();
+      if (configured && client) {
+        await client.auth.signOut().catch(() => undefined);
+      }
+      ctx.setHydrated(false);
     },
   };
 }

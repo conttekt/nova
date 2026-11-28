@@ -260,20 +260,43 @@ export function OtpInput({
 }) {
   const { t } = useTranslation();
   const digits = Array.from({ length }, (_, idx) => value[idx] ?? '');
+  const focusBox = (idx: number) => {
+    const el = document.getElementById(`otp-box-${idx}`);
+    el?.focus();
+  };
   const handleInput = (idx: number, raw: string) => {
-    const clean = raw.replace(/\D/g, '').slice(-1);
+    const cleanAll = raw.replace(/\D/g, '');
+    if (cleanAll.length > 1) {
+      const next = cleanAll.slice(0, length);
+      onChange(next);
+      focusBox(Math.min(next.length - 1, length - 1));
+      return;
+    }
+    const clean = cleanAll.slice(-1);
     const next = digits.map((d, i) => (i === idx ? clean : d)).join('');
     onChange(next);
     if (clean && idx < length - 1) {
-      const nextEl = document.getElementById(`otp-box-${idx + 1}`);
-      nextEl?.focus();
+      focusBox(idx + 1);
     }
   };
   const handleKeyDown = (idx: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
-      const prevEl = document.getElementById(`otp-box-${idx - 1}`);
-      prevEl?.focus();
+      focusBox(idx - 1);
+    } else if (e.key === 'ArrowLeft' && idx > 0) {
+      e.preventDefault();
+      focusBox(idx - 1);
+    } else if (e.key === 'ArrowRight' && idx < length - 1) {
+      e.preventDefault();
+      focusBox(idx + 1);
     }
+  };
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '');
+    if (!pasted) return;
+    e.preventDefault();
+    const next = pasted.slice(0, length);
+    onChange(next);
+    focusBox(Math.min(Math.max(next.length - 1, 0), length - 1));
   };
 
   return (
@@ -285,11 +308,13 @@ export function OtpInput({
             id={`otp-box-${idx}`}
             type="text"
             inputMode="numeric"
-            maxLength={1}
+            autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+            maxLength={length}
             aria-label={t('app.verificationDigit', { num: idx + 1 })}
             value={digit}
             onChange={(e) => handleInput(idx, e.target.value)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
+            onPaste={handlePaste}
             className={`h-13 w-11 rounded-xl border bg-[var(--nv-surface-lowest)] text-center font-mono-code text-lg font-bold text-[var(--nv-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--nv-primary)] ${
               error ? 'border-[var(--nv-danger)]' : 'border-[var(--nv-outline-variant)]'
             }`}

@@ -159,6 +159,7 @@ export function SettingsHomePage() {
             size="sm"
             variant="destructive"
             onClick={() => {
+              void novaService.signOutFromBackend();
               signOut();
               navigate('/welcome');
             }}
